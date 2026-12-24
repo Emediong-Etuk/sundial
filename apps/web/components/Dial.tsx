@@ -99,7 +99,7 @@ export function Dial({ promised, shade, ticks, marks = [], labels, gap = false, 
     const [x, y] = at(f, R + 15);
     const side = Math.cos(angle(f));
     return (
-      <text x={x} y={y + 3} textAnchor={side > 0.25 ? "start" : side < -0.25 ? "end" : "middle"} className={`tick font-semibold ${cls}`}>
+      <text x={x.toFixed(2)} y={(y + 3).toFixed(2)} textAnchor={side > 0.25 ? "start" : side < -0.25 ? "end" : "middle"} className={`tick font-semibold ${cls}`}>
         {text}
       </text>
     );
