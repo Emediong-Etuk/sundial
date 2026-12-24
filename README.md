@@ -125,7 +125,7 @@ Everything is on Stellar **testnet**. We made all of these transactions ourselve
 | What happened | Transaction |
 | --- | --- |
 | Contract deployed | [`dc654934b737f4fccd633e68c1f6b17d02b380ac7b30fd8692a859fd166795d1`](https://stellar.expert/explorer/testnet/tx/dc654934b737f4fccd633e68c1f6b17d02b380ac7b30fd8692a859fd166795d1) |
-| Approval of 5 XLM, signed in a real browser wallet | [`fd7f3db6270aaf764ca9dd3f29751bd491513a139feeaff3f3f99b70f289b79f`](https://stellar.expert/explorer/testnet/tx/fd7f3db6270aaf764ca9dd3f29751bd491513a139feeaff3f3f99b70f289b79f) |
+| Approval of 5 XLM, signed in Freighter | [`fd7f3db6270aaf764ca9dd3f29751bd491513a139feeaff3f3f99b70f289b79f`](https://stellar.expert/explorer/testnet/tx/fd7f3db6270aaf764ca9dd3f29751bd491513a139feeaff3f3f99b70f289b79f) |
 | Draw of 2 XLM from it | [`5f5a37f88c9579c5fe4d7af4cfda1aee2648047557c4bb5170df2c1a524a5770`](https://stellar.expert/explorer/testnet/tx/5f5a37f88c9579c5fe4d7af4cfda1aee2648047557c4bb5170df2c1a524a5770) |
 | The payer ends it early, in the same wallet | [`72c1d62d2c3956385c833fec3c0d06354a6f770029e284b8ea1ab62c60d411a9`](https://stellar.expert/explorer/testnet/tx/72c1d62d2c3956385c833fec3c0d06354a6f770029e284b8ea1ab62c60d411a9) |
 | Approval of 20 XLM, open until 28 February 2027 | [`cc44a9a10f97a75c4ae8de6c80f431265377b4b62e1b7620ed1ec3bb38a2da79`](https://stellar.expert/explorer/testnet/tx/cc44a9a10f97a75c4ae8de6c80f431265377b4b62e1b7620ed1ec3bb38a2da79) |
