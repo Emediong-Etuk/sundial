@@ -5,6 +5,7 @@
     "contractId": "CCY77G2M57PQ2TZIR4P5ICUGVKSTNQKFZGC353LZCWYGNILPGU5MADXI",
     "hash": "dc654934b737f4fccd633e68c1f6b17d02b380ac7b30fd8692a859fd166795d1",
     "ledger": 6422839,
-    "time": "2026-12-24T18:44:14.000Z"
+    "time": "2026-12-24T18:44:14.000Z",
+    "example": "7"
   }
 }

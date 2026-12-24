@@ -278,5 +278,26 @@
     "ledger": 6425332,
     "purpose": "Prepay contract storage, after more ledgers",
     "time": "2026-12-24T22:11:59.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "23eda9f979402390fb86770563cd4b318a2eacf22c7489107388b634a0caf711",
+    "ledger": 6425460,
+    "purpose": "Real wallet: approve 25 XLM for the deployer",
+    "time": "2026-12-24T22:22:39Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "cc44a9a10f97a75c4ae8de6c80f431265377b4b62e1b7620ed1ec3bb38a2da79",
+    "ledger": 6425718,
+    "purpose": "Example for judges: 20 XLM until 28 February 2027",
+    "time": "2026-12-24T22:44:09.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "21d475169042b66b8e7333a37358bd9292ce4ae544282fbf5b913f879fd68142",
+    "ledger": 6425719,
+    "purpose": "Example for judges: draw 5 XLM from approval 7",
+    "time": "2026-12-24T22:44:14.000Z"
   }
 ]
