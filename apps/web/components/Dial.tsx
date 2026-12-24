@@ -106,7 +106,7 @@ export function Dial({ promised, shade, ticks, marks = [], labels, gap = false, 
   };
   const step = Math.max(1, Math.ceil(ticks / 60));
   return (
-    <svg viewBox="-45 18 490 192" className="block w-full" role="img" aria-label={description}>
+    <svg viewBox="-38 18 476 192" className="block w-full" role="img" aria-label={description}>
       <path d={`M${CX - R} ${CY}A${R} ${R} 0 0 1 ${CX + R} ${CY}`} fill="var(--raised)" stroke="var(--edge)" strokeWidth="1.2" />
       {Array.from({ length: Math.floor(ticks / step) + 1 }, (_, i) => {
         const f = (i * step) / ticks;

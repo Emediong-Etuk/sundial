@@ -11,7 +11,8 @@ import {
   TransactionBuilder,
   xdr,
 } from "@stellar/stellar-sdk";
-import { asset, type Net, type TokenCode, tokenCode, tokenId } from "./net";
+import { type Net, type TokenCode } from "./net";
+import { asset, tokenCode, tokenId } from "./tokens";
 import { asProblem, explainFailure, Problem } from "./problem";
 
 export interface Grant {

@@ -1,5 +1,6 @@
-import { Asset, Networks } from "@stellar/stellar-sdk";
 import deployment from "../../../evidence/deployment.json";
+
+/** Kept free of the Stellar SDK, so pages that only read history stay small. */
 
 /** Everything that differs between networks, in one place. */
 export interface Net {
@@ -29,7 +30,7 @@ export const MAINNET_HORIZON = "https://horizon.stellar.org";
 
 const DEFAULTS = {
   mainnet: {
-    passphrase: Networks.PUBLIC,
+    passphrase: "Public Global Stellar Network ; September 2015",
     rpcUrl: "https://mainnet.sorobanrpc.com",
     horizonUrl: MAINNET_HORIZON,
     explorer: "https://stellar.expert/explorer/public",
@@ -37,7 +38,7 @@ const DEFAULTS = {
     usdcIssuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
   },
   testnet: {
-    passphrase: Networks.TESTNET,
+    passphrase: "Test SDF Network ; September 2015",
     rpcUrl: "https://soroban-testnet.stellar.org",
     horizonUrl: "https://horizon-testnet.stellar.org",
     explorer: "https://stellar.expert/explorer/testnet",
@@ -85,17 +86,6 @@ export const net: Net = makeNet(
 
 /** False until a contract is deployed and configured. The site says so plainly. */
 export const isLaunched = (n: Net = net) => n.contractId !== "";
-
-export const asset = (n: Net, code: TokenCode) =>
-  code === "XLM" ? Asset.native() : new Asset("USDC", n.usdcIssuer);
-
-/** Token contract addresses are derived from the issuer, never typed in. */
-export const tokenId = (n: Net, code: TokenCode) =>
-  asset(n, code).contractId(n.passphrase);
-
-export function tokenCode(n: Net, id: string): TokenCode | null {
-  return TOKENS.find((c) => tokenId(n, c) === id) ?? null;
-}
 
 export const txUrl = (n: Net, hash: string) => `${n.explorer}/tx/${hash}`;
 export const contractUrl = (n: Net, id: string) => `${n.explorer}/contract/${id}`;

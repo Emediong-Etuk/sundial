@@ -8,7 +8,8 @@ import {
 } from "@stellar/stellar-sdk";
 import type { Page } from "@playwright/test";
 import { EXAMPLE, EXAMPLE_AFTER } from "../lib/ledgers";
-import { asset, makeNet, tokenId } from "../lib/net";
+import { makeNet } from "../lib/net";
+import { asset, tokenId } from "../lib/tokens";
 
 export const CONTRACT = "CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN";
 const net = makeNet("mainnet", CONTRACT);
@@ -51,7 +52,7 @@ export class FakeStellar {
 
   constructor() {
     const t = now();
-    this.grants.push({ from: this.payer.publicKey(), spender: this.spender.publicKey(), code: "USDC", amount: 200_000_000n, remaining: 200_000_000n, endsAt: t + 6 * 86_400 + 3600, createdAt: t - 86_400 });
+    this.grants.push({ from: this.payer.publicKey(), spender: this.spender.publicKey(), code: "USDC", amount: 200_000_000n, remaining: 200_000_000n, endsAt: t + 6 * 86_400 + 5 * 3600 + 1800, createdAt: t - 86_400 });
   }
 
   async attach(page: Page, wallet?: Keypair) {

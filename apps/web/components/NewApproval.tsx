@@ -1,16 +1,20 @@
 "use client";
 import Link from "next/link";
-import QRCode from "qrcode";
 import { useEffect, useMemo, useState } from "react";
 import { formatAmount, parseAmount } from "@/lib/amount";
-import { checkChain, checkDraft, type Draft, type Issue } from "@/lib/checks";
-import { prepareGrant } from "@/lib/contract";
+import { checkDraft, type Draft, type Issue, looksValid } from "@/lib/draft";
 import { isLaunched, net, TOKENS, type TokenCode, txUrl } from "@/lib/net";
 import { asProblem, type Problem } from "@/lib/problem";
-import { httpSponsor, runWithRetry } from "@/lib/submit";
 import { DAY, formatMoment, fromLocalInput, localZone, nowSeconds, toLocalInput } from "@/lib/when";
 import { Copy, ProblemNote, short } from "./ui";
 import { useWallet } from "./Wallet";
+
+/** The Stellar SDK is large, so it loads when someone starts filling in the form. */
+const sdk = async () => ({
+  ...(await import("@/lib/checks")),
+  ...(await import("@/lib/contract")),
+  ...(await import("@/lib/submit")),
+});
 
 type Stage = "edit" | "checking" | "signing" | "resigning";
 const BUTTON: Record<Stage, string> = {
@@ -31,6 +35,7 @@ export function NewApproval() {
   const [chain, setChain] = useState<{ key: string; issues: Issue[] } | null>(null);
   const [stage, setStage] = useState<Stage>("edit");
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [isAddress, setIsAddress] = useState(() => looksValid);
   const [done, setDone] = useState<{ id: string; hash: string } | null>(null);
 
   useEffect(() => {
@@ -44,7 +49,7 @@ export function NewApproval() {
     () => ({ from: wallet.address, spender: who.trim(), code, amount: parseAmount(amount), endsAt: fromLocalInput(until) }),
     [wallet.address, who, code, amount, until],
   );
-  const local = checkDraft(draft, nowSeconds());
+  const local = checkDraft(draft, nowSeconds(), isAddress);
   const ready = local.length === 0;
   const key = JSON.stringify([draft.from, draft.spender, code, amount]);
 
@@ -52,7 +57,8 @@ export function NewApproval() {
     if (!ready || !draft.from || !isLaunched()) return;
     let gone = false;
     const t = setTimeout(() => {
-      checkChain(net, draft as Draft & { from: string; amount: bigint })
+      sdk()
+        .then((s) => s.checkChain(net, draft as Draft & { from: string; amount: bigint }))
         .then((issues) => !gone && setChain({ key, issues }))
         .catch(() => {});
     }, 500);
@@ -80,6 +86,11 @@ export function NewApproval() {
     }
     setStage("checking");
     try {
+      const { checkChain, httpSponsor, isAddress: exact, prepareGrant, runWithRetry } = await sdk();
+      if (!exact(draft.spender)) {
+        setIsAddress(() => exact);
+        return setStage("edit");
+      }
       const full = draft as Draft & { from: string; amount: bigint; endsAt: number };
       const found = await checkChain(net, full);
       setChain({ key, issues: found });
@@ -118,6 +129,7 @@ export function NewApproval() {
   return (
     <form
       noValidate
+      onFocus={() => void sdk().then((s) => setIsAddress(() => s.isAddress)).catch(() => {})}
       className="grid gap-x-16 gap-y-10 lg:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
@@ -194,7 +206,7 @@ function Share({ id, hash }: { id: string; hash: string }) {
   const url = `${location.origin}/a/${id}`;
   const [qr, setQr] = useState("");
   useEffect(() => {
-    QRCode.toDataURL(url, { margin: 2, width: 440, color: { dark: "#1b2436", light: "#fbf7ed" } }).then(setQr).catch(() => {});
+    import("qrcode").then((q) => q.toDataURL(url, { margin: 2, width: 440, color: { dark: "#1b2436", light: "#fbf7ed" } })).then(setQr).catch(() => {});
   }, [url]);
   return (
     <div className="grid items-start gap-10 md:grid-cols-[1fr_auto]" role="status">

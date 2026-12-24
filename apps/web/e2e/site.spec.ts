@@ -168,6 +168,8 @@ test("proof page shows the contract and its limits", async ({ page }) => {
   await page.goto("/proof");
   await expect(page.getByRole("link", { name: CONTRACT })).toBeVisible();
   await expect(page.getByText("33.77 days")).toBeVisible();
+  // Usage loads when it scrolls into view.
+  await page.getByText("Code fingerprint").scrollIntoViewIfNeeded();
   await expect(page.getByText("1 approval made, for 20 USDC and 0 XLM in total.")).toBeVisible();
   await expect(page.getByText("Nobody has audited this contract.")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

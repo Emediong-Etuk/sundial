@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Approval } from "@/components/Approval";
+import { Approval } from "@/components/LazyApproval";
 
 export async function generateMetadata({ params }: PageProps<"/a/[id]">): Promise<Metadata> {
   return { title: `Approval ${(await params).id}` };

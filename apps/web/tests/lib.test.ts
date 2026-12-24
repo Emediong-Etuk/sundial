@@ -1,7 +1,8 @@
 import { Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import { describe, expect, it, vi } from "vitest";
 import { formatAmount, parseAmount } from "@/lib/amount";
-import { checkDraft, type Draft } from "@/lib/checks";
+import { isAddress } from "@/lib/checks";
+import { checkDraft, type Draft } from "@/lib/draft";
 import { assertAuthorizes } from "@/lib/contract";
 import { decodeCall, looksLike } from "@/lib/history";
 import {
@@ -14,7 +15,7 @@ import {
   type LedgerSource,
   replay,
 } from "@/lib/ledgers";
-import { tokenId } from "@/lib/net";
+import { tokenId } from "@/lib/tokens";
 import { asProblem, explainFailure } from "@/lib/problem";
 import { DAY, formatMoment, formatSpan, fromLocalInput, toLocalInput } from "@/lib/when";
 import { CONTRACT, net, NOW, OTHER } from "./helpers";
@@ -94,11 +95,13 @@ it("derives Circle's USDC contract from its issuer", () => {
 describe("checking a draft", () => {
   const me = Keypair.random().publicKey();
   const good: Draft = { from: me, spender: Keypair.random().publicKey(), code: "USDC", amount: 1n, endsAt: NOW + 7 * DAY };
-  const fields = (d: Partial<Draft>) => checkDraft({ ...good, ...d }, NOW).map((i) => i.field);
+  const fields = (d: Partial<Draft>) => checkDraft({ ...good, ...d }, NOW, isAddress).map((i) => i.field);
   it("passes a good one", () => expect(fields({})).toEqual([]));
   it("catches each problem, with a fix", () => {
     expect(fields({ spender: "nope" })).toEqual(["who"]);
     expect(fields({ spender: CONTRACT })).toEqual(["who"]);
+    const typo = good.spender.slice(0, -1) + (good.spender.endsWith("A") ? "B" : "A");
+    expect(fields({ spender: typo })).toEqual(["who"]);
     expect(fields({ spender: me })).toEqual(["who"]);
     expect(fields({ amount: null })).toEqual(["amount"]);
     expect(fields({ amount: 500_000_001n })).toEqual(["amount"]);

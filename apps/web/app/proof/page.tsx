@@ -4,7 +4,8 @@ import { Experiment, type ExperimentLog } from "@/components/Experiment";
 import { LedgerLink } from "@/components/Replay";
 import { Usage } from "@/components/Usage";
 import { averageClose, EXAMPLE, EXAMPLE_AFTER } from "@/lib/ledgers";
-import { contractUrl, deployed, isLaunched, makeNet, net, tokenId, txUrl } from "@/lib/net";
+import { contractUrl, deployed, isLaunched, makeNet, net, txUrl } from "@/lib/net";
+import { tokenId } from "@/lib/tokens";
 import { DAY, formatDate, formatTime } from "@/lib/when";
 import speed from "../../../../evidence/speed-experiment.json";
 import team from "../../../../evidence/team.json";
@@ -39,7 +40,7 @@ export default function Proof() {
     <main id="main" className="page pt-8 pb-16">
       <h1>Check it yourself.</h1>
       <p className="mt-4 max-w-prose text-lg text-soft">
-        One command rechecks all of this against the network, with no wallet and no keys: <code className="text-ink">npm run verify</code>
+        One command rechecks all of this against the network, with no wallet and no keys: <code className="whitespace-nowrap text-ink">npm run verify</code>
       </p>
 
       <Part title="The same number, two lengths">
@@ -60,7 +61,7 @@ export default function Proof() {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-sm text-soft">Times are UTC, 2026.</p>
+        <p className="mt-3 text-sm text-soft">Times are UTC.</p>
       </Part>
 
       <Part title="The contract" tour="contract">
