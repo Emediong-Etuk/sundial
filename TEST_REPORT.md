@@ -41,6 +41,7 @@ This is a local network, not testnet or mainnet. Raw log: [`evidence/speed-exper
 | Testnet run | Real servers return a bare `Error(Contract, #13)`. Our messages expected log text, so people saw "The network refused this." | Messages now go by code and function. The exact testnet texts are unit tests |
 | Testnet run | An approval of exactly 89 days could be refused, because time passes while the payer signs | The test asks for five minutes less. The contract's limit is unchanged |
 | Our own review | We reset the transaction log after two stopped runs and lost 25 testnet entries | Restored from Horizon. The send helper now logs every transaction it sends |
+| First run on Windows | The site would not build. Our lockfile listed only the Linux builds of Next.js and other tools | Regenerated with every platform, same versions. Simulated Windows and Mac installs now fetch the right files |
 | Lighthouse, live data | The approval page scored 64 on a throttled phone. It waited for the whole Stellar SDK | It now arrives from the server already filled in, and scores 96 |
 | Live replay | A 30-day approval 4 minutes off was labelled late | Under 15 minutes now reads "On time", with the exact difference still shown |
 
