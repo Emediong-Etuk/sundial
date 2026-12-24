@@ -40,6 +40,7 @@ test("a payer makes an approval and gets a link", async ({ page }) => {
   await noTour(page);
   await chain.attach(page, chain.payer);
   await page.goto("/new");
+  await page.getByRole("radio", { name: "USDC" }).check();
   await page.getByLabel("Who can take money?").fill(chain.spender.publicKey());
   await page.getByLabel("How much, at most?").fill("20");
   await page.getByLabel("Until when?").fill(new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 11) + "18:00");
@@ -60,6 +61,7 @@ test("problems are explained beside the field, before signing", async ({ page })
   chain.balance = 100_000_000n;
   await chain.attach(page, chain.payer);
   await page.goto("/new");
+  await page.getByRole("radio", { name: "USDC" }).check();
   await page.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByText("That isn't a Stellar address.")).toBeVisible();
   await page.getByLabel("How much, at most?").fill("51");
@@ -71,11 +73,28 @@ test("problems are explained beside the field, before signing", async ({ page })
   expect(chain.sent).toHaveLength(0);
 });
 
+test("an empty wallet gets free test XLM in one click", async ({ page }) => {
+  await noTour(page);
+  chain.inactive.add(chain.payer.publicKey());
+  await chain.attach(page, chain.payer);
+  await page.goto("/new");
+  await expect(page.getByText("Test network. Nothing here is real money.")).toBeVisible();
+  await page.getByLabel("Who can take money?").fill(chain.spender.publicKey());
+  await page.getByLabel("How much, at most?").fill("5");
+  await expect(page.getByText("Your wallet isn't active on Stellar yet.")).toBeVisible();
+  await page.getByRole("button", { name: "Add free test XLM" }).click();
+  await expect(page.getByText("Your wallet isn't active on Stellar yet.")).toHaveCount(0);
+  await page.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByRole("heading", { name: "Approved." })).toBeVisible();
+  expect(chain.grants[1]).toMatchObject({ code: "XLM", amount: 50_000_000n });
+});
+
 test("a race asks for one new signature, then works", async ({ page }) => {
   await noTour(page);
   chain.races = 1;
   await chain.attach(page, chain.payer);
   await page.goto("/new");
+  await page.getByRole("radio", { name: "USDC" }).check();
   await page.getByLabel("Who can take money?").fill(chain.spender.publicKey());
   await page.getByLabel("How much, at most?").fill("5");
   await page.getByRole("button", { name: "Approve" }).click();

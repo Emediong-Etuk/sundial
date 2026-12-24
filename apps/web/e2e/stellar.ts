@@ -8,11 +8,11 @@ import {
 } from "@stellar/stellar-sdk";
 import type { Page } from "@playwright/test";
 import { EXAMPLE, EXAMPLE_AFTER } from "../lib/ledgers";
-import { makeNet } from "../lib/net";
+import { FRIENDBOT, MAINNET_HORIZON, makeNet } from "../lib/net";
 import { asset, tokenId } from "../lib/tokens";
 
 export const CONTRACT = "CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN";
-const net = makeNet("mainnet", CONTRACT);
+const net = makeNet("testnet", CONTRACT);
 const now = () => Math.floor(Date.now() / 1000);
 const b64 = (v: { toXdr(f: "base64"): string }) => v.toXdr("base64");
 /** Exactly 5 seconds a ledger since the last published window. */
@@ -41,6 +41,8 @@ export class FakeStellar {
   spender = Keypair.random();
   grants: MockGrant[] = [];
   noTrustline = new Set<string>();
+  /** Accounts that don't exist yet. */
+  inactive = new Set<string>();
   balance = 1_000_000_000n;
   down = { rpc: false, horizon: false };
   delay = 0;
@@ -56,7 +58,8 @@ export class FakeStellar {
   }
 
   async attach(page: Page, wallet?: Keypair) {
-    await page.route(`${net.horizonUrl}/**`, async (r) => {
+    // The replay reads mainnet, everything else testnet. One history serves both here.
+    for (const horizon of [MAINNET_HORIZON, net.horizonUrl]) await page.route(`${horizon}/**`, async (r) => {
       if (this.down.horizon) return r.abort();
       if (this.delay) await new Promise((d) => setTimeout(d, this.delay));
       const u = new URL(r.request().url());
@@ -77,6 +80,10 @@ export class FakeStellar {
       if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers });
       const { id, method, params } = r.request().postDataJSON();
       return r.fulfill({ headers, json: { jsonrpc: "2.0", id, result: this.rpc(method, params) } });
+    });
+    await page.route(`${FRIENDBOT}/**`, (r) => {
+      this.inactive.delete(new URL(r.request().url()).searchParams.get("addr")!);
+      return r.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { successful: true } });
     });
     // No sponsor in these tests, so the site pays from the wallet, as it does when ours is empty.
     await page.route("**/api/sponsor", (r) => r.fulfill({ status: 503, json: { code: "sponsor_off", message: "off" } }));
@@ -139,6 +146,7 @@ export class FakeStellar {
     const k = xdr.LedgerKey.fromXdr(key, "base64");
     const out = (v: xdr.LedgerEntryData) => ({ key, xdr: b64(v), lastModifiedLedgerSeq: 1 });
     if (k.type === "account") {
+      if (this.inactive.has(Address.fromScAddress(xdr.ScAddress.scAddressTypeAccount(k.value.accountId)).toString())) return null;
       return out(xdr.LedgerEntryData.account(new xdr.AccountEntry({
         accountId: k.value.accountId, balance: this.balance, seqNum: 5n, numSubEntries: 1, inflationDest: null, flags: 0, homeDomain: "", thresholds: new Uint8Array([1, 0, 0, 0]), signers: [], ext: xdr.AccountEntryExt.v0(),
       })));

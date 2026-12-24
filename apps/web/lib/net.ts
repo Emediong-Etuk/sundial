@@ -67,12 +67,15 @@ interface Deployment {
   hash: string;
   ledger: number;
   time: string;
+  /** A long approval we keep open, so the tour has a live one to show. */
+  example?: string;
 }
 
 /** Where the contract is deployed, from the evidence folder. Null means not deployed. */
 export const deployed: { wasmHash: string; mainnet: Deployment | null; testnet: Deployment | null } = deployment;
 
-const name = process.env.NEXT_PUBLIC_NETWORK === "testnet" ? "testnet" : "mainnet";
+/** Sundial runs on the test network. Mainnet has to be asked for by name. */
+const name = process.env.NEXT_PUBLIC_NETWORK === "mainnet" ? "mainnet" : "testnet";
 
 /** The network this build of the site talks to. */
 export const net: Net = makeNet(
@@ -83,6 +86,12 @@ export const net: Net = makeNet(
     horizonUrl: process.env.NEXT_PUBLIC_HORIZON_URL,
   },
 );
+
+/** The approval the tour opens. */
+export const EXAMPLE_GRANT = process.env.NEXT_PUBLIC_EXAMPLE_GRANT || deployed[name]?.example;
+
+/** Gives any test network address free test XLM. There is no such thing on mainnet. */
+export const FRIENDBOT = "https://friendbot.stellar.org";
 
 /** False until a contract is deployed and configured. The site says so plainly. */
 export const isLaunched = (n: Net = net) => n.contractId !== "";

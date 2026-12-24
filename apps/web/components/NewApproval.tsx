@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { formatAmount, parseAmount } from "@/lib/amount";
 import { checkDraft, type Draft, type Issue, looksValid } from "@/lib/draft";
-import { isLaunched, net, TOKENS, type TokenCode, txUrl } from "@/lib/net";
+import { FRIENDBOT, isLaunched, net, TOKENS, type TokenCode, txUrl } from "@/lib/net";
 import { asProblem, type Problem } from "@/lib/problem";
 import { DAY, formatMoment, fromLocalInput, localZone, nowSeconds, toLocalInput } from "@/lib/when";
 import { Copy, ProblemNote, short } from "./ui";
@@ -27,7 +27,7 @@ const BUTTON: Record<Stage, string> = {
 export function NewApproval() {
   const wallet = useWallet();
   const [who, setWho] = useState("");
-  const [code, setCode] = useState<TokenCode>("USDC");
+  const [code, setCode] = useState<TokenCode>(net.name === "testnet" ? "XLM" : "USDC");
   const [amount, setAmount] = useState("");
   const [until, setUntil] = useState("");
   const [zone, setZone] = useState("UTC");
@@ -36,6 +36,7 @@ export function NewApproval() {
   const [stage, setStage] = useState<Stage>("edit");
   const [problem, setProblem] = useState<Problem | null>(null);
   const [isAddress, setIsAddress] = useState(() => looksValid);
+  const [funded, setFunded] = useState(0);
   const [done, setDone] = useState<{ id: string; hash: string } | null>(null);
 
   useEffect(() => {
@@ -51,7 +52,7 @@ export function NewApproval() {
   );
   const local = checkDraft(draft, nowSeconds(), isAddress);
   const ready = local.length === 0;
-  const key = JSON.stringify([draft.from, draft.spender, code, amount]);
+  const key = JSON.stringify([draft.from, draft.spender, code, amount, funded]);
 
   useEffect(() => {
     if (!ready || !draft.from || !isLaunched()) return;
@@ -140,7 +141,7 @@ export function NewApproval() {
         <div>
           <label htmlFor="who" className="font-semibold">Who can take money?</label>
           <input id="who" {...props("who")} className="field num mt-1.5" placeholder="G…" autoComplete="off" spellCheck={false} autoCapitalize="characters" value={who} onChange={(e) => setWho(e.target.value)} />
-          <Help field="who" issues={issues} />
+          <Help field="who" issues={issues} onFunded={() => setFunded((n) => n + 1)} />
         </div>
         <fieldset disabled={busy}>
           <legend className="font-semibold">Which money?</legend>
@@ -156,7 +157,7 @@ export function NewApproval() {
         <div>
           <label htmlFor="amount" className="font-semibold">How much, at most?</label>
           <input id="amount" {...props("amount")} className="field num mt-1.5" inputMode="decimal" placeholder={code === "USDC" ? "Up to 50" : "Up to 400"} autoComplete="off" value={amount} onChange={(e) => setAmount(e.target.value)} />
-          <Help field="amount" issues={issues} />
+          <Help field="amount" issues={issues} onFunded={() => setFunded((n) => n + 1)} />
         </div>
         <div>
           <label htmlFor="until" className="font-semibold">Until when?</label>
@@ -176,7 +177,7 @@ export function NewApproval() {
         <button type="submit" className="btn mt-6 w-full sm:w-auto" disabled={busy || !isLaunched()}>
           {wallet.address ? BUTTON[stage] : "Connect wallet"}
         </button>
-        {!isLaunched() && <p className="mt-3 font-semibold">Sundial isn&apos;t live on mainnet yet, so approvals are switched off.</p>}
+        {!isLaunched() && <p className="mt-3 font-semibold">Sundial isn&apos;t on this network yet, so approvals are switched off.</p>}
         {stage === "resigning" && <p className="mt-3" role="status">Something changed on the network while you were signing, so that one was dropped. Nothing was approved. Please sign again.</p>}
         <ProblemNote problem={problem} />
         <p className="mt-5 text-sm text-soft">Unaudited. Limits are low on purpose.</p>
@@ -189,16 +190,40 @@ const Slot = ({ ok, children }: { ok: boolean; children: React.ReactNode }) => (
   <span className={ok ? "text-sun-text" : "text-soft"}>{children}</span>
 );
 
-function Help({ field, issues }: { field: Issue["field"]; issues: Issue[] }) {
+function Help({ field, issues, onFunded }: { field: Issue["field"]; issues: Issue[]; onFunded?: () => void }) {
   const mine = issues.filter((i) => i.field === field);
   return (
     <div id={`${field}-help`} aria-live="polite">
       {mine.map((i) => (
         <p key={i.text} className="mt-1.5 text-sm">
-          <strong className={i.level === "stop" ? "text-alarm" : ""}>{i.text}</strong> {i.fix}
+          <strong className={i.level === "stop" ? "text-alarm" : ""}>{i.text}</strong> {net.name === "testnet" && i.inactive ? "" : i.fix}
         </p>
       ))}
+      {net.name === "testnet" && onFunded && mine.map((i) => i.inactive && <FreeXlm key={i.inactive} to={i.inactive} onFunded={onFunded} />)}
     </div>
+  );
+}
+
+/** Test network only. Stellar's faucet creates the account and gives it 10,000 test XLM. */
+function FreeXlm({ to, onFunded }: { to: string; onFunded(): void }) {
+  const [state, setState] = useState<"" | "busy" | "failed">("");
+  return (
+    <>
+      <button
+        type="button"
+        className="btn btn-line mt-3"
+        disabled={state === "busy"}
+        onClick={async () => {
+          setState("busy");
+          const ok = await fetch(`${FRIENDBOT}/?addr=${to}`).then((r) => r.ok, () => false);
+          setState(ok ? "" : "failed");
+          if (ok) onFunded();
+        }}
+      >
+        {state === "busy" ? "Adding test XLM…" : "Add free test XLM"}
+      </button>
+      {state === "failed" && <p className="mt-1.5 text-sm">Stellar&apos;s test faucet didn&apos;t answer. Wait a minute and try again.</p>}
+    </>
   );
 }
 

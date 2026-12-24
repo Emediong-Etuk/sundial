@@ -8,6 +8,8 @@ export interface Issue {
   level: "stop" | "note";
   text: string;
   fix: string;
+  /** An address that doesn't exist yet. On the test network we can create it. */
+  inactive?: string;
 }
 
 export const stop = (field: Issue["field"], text: string, fix: string): Issue => ({ field, level: "stop", text, fix });

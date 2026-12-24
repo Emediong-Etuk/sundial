@@ -45,7 +45,7 @@ export async function checkChain(net: Net, d: Draft & { from: string; amount: bi
   ]);
   const out: Issue[] = [];
   if (!spender) {
-    out.push(stop("who", "This wallet isn't active on Stellar yet.", "Ask them to add a little XLM to it first."));
+    out.push({ ...stop("who", "This wallet isn't active on Stellar yet.", "Ask them to add a little XLM to it first."), inactive: d.spender });
   } else if (!spender.canHold) {
     out.push(note("who", "This wallet can't hold USDC yet.", "You can still approve them. We'll show them a one-click step to turn it on."));
   }
@@ -64,7 +64,7 @@ export async function checkChain(net: Net, d: Draft & { from: string; amount: bi
     }
   }
   if (!payer) {
-    out.push(stop("amount", "Your wallet isn't active on Stellar yet.", "Add some XLM to it first."));
+    out.push({ ...stop("amount", "Your wallet isn't active on Stellar yet.", "Add some XLM to it first."), inactive: d.from });
   } else if (payer.spendable < d.amount) {
     out.push(
       note(

@@ -1,9 +1,9 @@
 "use client";
 import type { Driver } from "driver.js";
+import { EXAMPLE_GRANT as example, net } from "@/lib/net";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-const example = process.env.NEXT_PUBLIC_EXAMPLE_GRANT;
 const SEEN = "sundial.tour";
 
 interface Step {
@@ -18,8 +18,8 @@ const STEPS: Step[] = [
   { path: "/", target: "hands", title: "Two hands, one promise", text: "The amber hand is the date promised. The shadow is when it really ended: 3 days 18 hours later." },
   { path: "/", target: "whatif", title: "It can go the other way", text: "Drag this. At 2.5 seconds a ledger, a 30-day approval lasts 15 days." },
   example
-    ? { path: `/a/${example}`, target: "approval", title: "An approval that keeps its date", text: "This one is live on Stellar mainnet. The end date is a moment in time, so ledger speed can't move it." }
-    : { path: "/proof", target: "contract", title: "The contract", text: "Once Sundial is on mainnet, its address and a live approval appear here. Until then, this page says so." },
+    ? { path: `/a/${example}`, target: "approval", title: "An approval that keeps its date", text: `This one is live on ${net.name === "mainnet" ? "Stellar mainnet" : "Stellar's test network, with test money"}. The end date is a moment in time, so ledger speed can't move it.` }
+    : { path: "/proof", target: "contract", title: "The contract", text: "The contract's address, its code fingerprint and how much it has been used are all here." },
   { path: "/proof", target: "experiment", title: "The speed experiment", text: "We run both kinds of approval on a local network with fast ledgers, and record what happens to each." },
   { path: "/proof", target: "videos", title: "See it in use", text: "The videos live here. That's the tour. Make an approval whenever you're ready." },
 ];

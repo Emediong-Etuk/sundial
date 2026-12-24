@@ -23,7 +23,7 @@
   {
     "name": "Every page and flow in Chromium, desktop and 360px, on a simulated network",
     "command": "npm run test:e2e -- --project chrome --project chrome-360",
-    "passed": 32,
+    "passed": 34,
     "failed": 0,
     "date": "2026-12-24"
   }

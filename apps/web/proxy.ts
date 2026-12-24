@@ -1,11 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { MAINNET_HORIZON, net } from "@/lib/net";
+import { FRIENDBOT, MAINNET_HORIZON, net } from "@/lib/net";
 
 /** Scripts run only with this request's nonce, and the page may only call Stellar and itself. */
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const dev = process.env.NODE_ENV === "development";
-  const reach = [...new Set([MAINNET_HORIZON, net.horizonUrl, net.rpcUrl].map((u) => new URL(u).origin))];
+  const reach = [...new Set([MAINNET_HORIZON, net.horizonUrl, net.rpcUrl, ...(net.name === "testnet" ? [FRIENDBOT] : [])].map((u) => new URL(u).origin))];
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,

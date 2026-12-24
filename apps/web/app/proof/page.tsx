@@ -22,6 +22,7 @@ const VIDEOS = [
   { file: "walkthrough", name: "How it works, in under 3 minutes" },
 ] as const;
 const LIMITS = [
+  ...(net.name === "testnet" ? ["Sundial runs on Stellar's test network, so no real money has moved through it. It isn't on mainnet yet. The ledger times above are real mainnet history."] : []),
   "Nobody has audited this contract. Limits are low on purpose: 50 USDC or 400 XLM per approval.",
   "At today's 5.0 seconds a ledger, normal approvals are on time too. Sundial protects against the next change.",
   "The longest approval is 89 days. That full length holds only while ledgers average 2.5 seconds or slower.",
@@ -72,7 +73,7 @@ export default function Proof() {
             <Usage team={team.addresses} />
           </>
         ) : (
-          <p className="text-lg font-semibold">Not on mainnet yet. The address will appear here once it is.</p>
+          <p className="text-lg font-semibold">Not on this network yet. The address will appear here once it is.</p>
         )}
         <Fact name="Code fingerprint (wasm hash)"><span className="break-all">{deployed.wasmHash}</span></Fact>
         <Fact name="Source"><a className="link" href={`${REPO}/blob/main/contracts/sundial/src/lib.rs`}>contracts/sundial/src/lib.rs</a></Fact>
@@ -96,7 +97,7 @@ export default function Proof() {
       </Part>
 
       <Part title="Transactions">
-        {live.length === 0 ? <p className="text-lg font-semibold">None on mainnet yet.</p> : <Sent rows={live} />}
+        {live.length === 0 ? <p className="text-lg">Sundial runs on the test network. It has made no mainnet transactions.</p> : <Sent rows={live} />}
         <details className="mt-4 border-t border-line pt-4">
           <summary className="min-h-11 cursor-pointer py-2 font-semibold">{trial.length} test network transactions, all made by us</summary>
           <Sent rows={trial} />

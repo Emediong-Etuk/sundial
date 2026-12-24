@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { Header } from "@/components/Header";
 import { TourProvider } from "@/components/Tour";
+import { net } from "@/lib/net";
 import { WalletProvider } from "@/components/Wallet";
 import "./globals.css";
 
@@ -32,7 +33,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         </WalletProvider>
         <footer className="mt-10 border-t border-line">
           <div className="page flex flex-wrap justify-between gap-x-8 gap-y-2 py-8 text-sm text-soft">
-            <p>Unaudited. Limits are low on purpose: 50 USDC or 400 XLM per approval.</p>
+            <p>Unaudited. Limits are low on purpose: 50 USDC or 400 XLM per approval.{net.name === "testnet" && " Test network only."}</p>
             <a className="link" href="https://github.com/Emediong-Etuk/sundial">Source code</a>
           </div>
         </footer>

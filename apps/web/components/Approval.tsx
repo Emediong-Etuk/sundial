@@ -37,7 +37,7 @@ export function Approval({ id, reading, at }: { id: string; reading: Reading | n
 
   const load = useCallback(async (known?: Reading | null) => {
     try {
-      if (!isLaunched()) throw new Problem("Sundial isn't live on mainnet yet.", "Come back once it is.", "off");
+      if (!isLaunched()) throw new Problem("Sundial isn't on this network yet.", "Come back once it is.", "off");
       const grant = known?.grant ?? (await (await sdk()).getGrant(net, BigInt(id)));
       setG(grant);
       setFailed(null);
