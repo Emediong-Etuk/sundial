@@ -1,0 +1,5 @@
+[
+  { "name": "Contract: edge cases, authorization and the speed matrix", "command": "cargo test", "passed": 21, "failed": 0, "date": "2026-12-24" },
+  { "name": "Contract: 10,000 random sequences against an independent model", "command": "cargo test random_sequences", "passed": 4, "failed": 0, "date": "2026-12-24" },
+  { "name": "Website and fee sponsor units", "command": "npm test -w apps/web", "passed": 57, "failed": 0, "date": "2026-12-24" }
+]
