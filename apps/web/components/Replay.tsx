@@ -8,8 +8,8 @@ import { Dial } from "./Dial";
 const LENGTHS = [7, 30, 60, 89];
 const iso = (t: number) => new Date(t * 1000).toISOString().slice(0, 10);
 
-/** A minute either way is within normal rounding of ledger times. */
-const ON_TIME = 60;
+/** Even at a steady 5 seconds, a month of ledgers lands a few minutes off. That isn't the bug. */
+const ON_TIME = 15 * 60;
 
 export function Replay() {
   const source = useRef<LedgerSource>(null);
@@ -121,7 +121,7 @@ export function Replay() {
         <span className="font-semibold text-ink" data-testid="origin">{origin === "live" ? "Read live from Stellar mainnet." : "Saved data."}</span>{" "}
         {note || (
           <>
-            From ledger <LedgerLink n={r.start.sequence} /> to {r.settled ? <LedgerLink n={r.endLedger} /> : <span className="num">{r.endLedger.toLocaleString("en-GB")}, which hasn&apos;t closed yet</span>}, ledgers averaged {speed.toFixed(2)} seconds.
+            From ledger <LedgerLink n={r.start.sequence} /> to {r.settled ? <LedgerLink n={r.endLedger} /> : <span className="num">{r.endLedger.toLocaleString("en-GB")}, which hasn&apos;t closed yet</span>}, ledgers averaged {speed.toFixed(2)} seconds.{onTime && drift !== 0 && ` That puts it ${formatSpan(drift)} ${drift > 0 ? "after" : "before"} the exact time.`}
           </>
         )}
       </p>

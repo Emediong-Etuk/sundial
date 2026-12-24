@@ -155,14 +155,13 @@ function Who({ a, you }: { a: string; you: boolean }) {
 
 function Comparison({ c, ended, zone }: { c: Compare; ended: boolean; zone: string }) {
   const drift = c.plain.endedAt - c.plain.promisedAt;
-  const same = Math.abs(drift) < 60;
   return (
     <div>
       <h2 className="text-xl!">A normal approval</h2>
       <p className="mt-2">
         {c.plain.settled ? "It would have ended on " : "It would be on course to end on "}
         <strong className="num">{formatMoment(c.plain.endedAt, zone, true)}</strong>
-        {same ? ", which is also on time." : `, ${formatSpan(drift)} ${drift > 0 ? "late" : "early"}.`}
+        {drift === 0 ? ", exactly on time." : `, ${formatSpan(drift)} ${drift > 0 ? "late" : "early"}.`}
       </p>
       <p className="mt-1 text-sm text-soft">Ledgers {ended ? "averaged" : "are averaging"} {c.speed.toFixed(3)} seconds over this approval&apos;s life.</p>
     </div>
