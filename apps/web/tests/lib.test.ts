@@ -124,12 +124,19 @@ describe("explaining failures", () => {
   it.each([
     ["HostError: Error(Contract, #7)", "ended"],
     ["HostError: Error(Contract, #8)", "remaining"],
-    ['Error(Contract, #10) data:["balance is not sufficient to spend"]', "funds"],
-    ['Error(Contract, #13) data:["trustline entry is missing for account"]', "trustline"],
-    ['Error(Contract, #9) data:["not enough allowance to spend"]', "cleared"],
     ["HostError: Error(Auth, InvalidAction)", "stale"],
     ["HostError: Error(WasmVm, InvalidAction)", "refused"],
   ])("%s", (text, code) => expect(explainFailure(text).code).toBe(code));
+  // Exact texts returned by testnet RPC on 24 December 2026.
+  it.each([
+    ["HostError: Error(Contract, #9)", "cleared"],
+    ["HostError: Error(Contract, #10)", "funds"],
+    ["HostError: Error(Contract, #13)", "trustline"],
+    ["HostError: Error(Contract, #7)", "ended"],
+  ])("%s while drawing", (text, code) => expect(explainFailure(text, "pull").code).toBe(code));
+  it("reads 9 as our own code outside a draw", () => {
+    expect(explainFailure("HostError: Error(Contract, #9)", "grant").code).toBe("self");
+  });
   it("tells a cancelled signature from a lost connection", () => {
     expect(asProblem(new Error("User rejected the request")).code).toBe("rejected");
     expect(asProblem({ code: -1, message: "User declined access" }).code).toBe("rejected");

@@ -192,7 +192,7 @@ async function prepare(net: Net, signer: string, call: Call, needsAuth = true): 
     .setTimeout(300)
     .build();
   const sim = await s.simulateTransaction(tx);
-  if (rpc.Api.isSimulationError(sim)) throw explainFailure(sim.error);
+  if (rpc.Api.isSimulationError(sim)) throw explainFailure(sim.error, call.fn);
   if (needsAuth) assertAuthorizes(sim.result?.auth ?? [], call);
   return rpc.assembleTransaction(tx, sim).build();
 }

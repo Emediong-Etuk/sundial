@@ -27,33 +27,20 @@ export function contractErrorCode(text: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
-/** Turns a failed simulation into a Problem. `own` says the error came from our contract. */
-export function explainFailure(text: string): Problem {
-  // The host lists the failing frame first. Codes above 9 belong to the token contract:
-  // 9 and 10 there are "allowance" and "balance", 13 is "no trustline".
-  const token = /(allowance|balance|trustline)[^"]*"?/i.exec(text)?.[1]?.toLowerCase();
-  if (token === "trustline") {
-    return new Problem(
-      "This wallet can't hold USDC yet.",
-      "Turn on USDC first, then try again.",
-      "trustline",
-    );
-  }
-  if (token === "balance") {
-    return new Problem(
-      "The payer's wallet doesn't have enough right now.",
-      "Take a smaller amount, or ask them to top up.",
-      "funds",
-    );
-  }
-  if (token === "allowance") {
-    return new Problem(
-      "The payer has cleared Sundial's permission in their wallet.",
-      "Ask them to make a new approval.",
-      "cleared",
-    );
-  }
+/**
+ * Codes from Stellar's token contract, which reach us when a draw moves money.
+ * RPC servers report the bare number, and 9 means something else in our own contract.
+ */
+const TOKEN: Record<number, [string, string, string]> = {
+  9: ["The payer has cleared Sundial's permission in their wallet.", "Ask them to make a new approval.", "cleared"],
+  10: ["The payer's wallet doesn't have enough right now.", "Take a smaller amount, or ask them to top up.", "funds"],
+  13: ["One of these two wallets can't hold USDC yet.", "Turn on USDC in yours. If it's already on, ask the payer to check theirs.", "trustline"],
+};
+
+/** Turns a failed simulation of `fn` into a Problem. */
+export function explainFailure(text: string, fn = ""): Problem {
   const code = contractErrorCode(text);
+  if (fn === "pull" && code !== null && TOKEN[code]) return new Problem(...TOKEN[code]);
   if (code !== null && CONTRACT[code]) return new Problem(...CONTRACT[code]);
   if (/Error\(Auth|Error\(Storage/.test(text)) {
     return new Problem("The network moved on while you were deciding.", "Try again.", "stale");
