@@ -59,7 +59,16 @@ if (!evidence.some((e) => e.network === "mainnet")) {
     throw new Error("not done, none recorded yet");
   });
 }
+// Stellar wipes testnet from time to time. If its newest ledger is older than ours, the record is gone.
+const testnetNow = await fetch(makeNet("testnet").horizonUrl, { signal: AbortSignal.timeout(12_000) })
+  .then(async (r) => Number((await r.json()).history_latest_ledger))
+  .catch(() => NaN);
 for (const e of evidence) {
+  if (e.network === "testnet" && testnetNow < e.ledger) {
+    skipped++;
+    line("SKIP", `testnet ${e.hash.slice(0, 12)}… ${e.purpose}: Stellar has reset testnet since`);
+    continue;
+  }
   await check(`${e.network} ${e.hash.slice(0, 12)}… ${e.purpose}`, async () => {
     const r = await fetch(`${makeNet(e.network).horizonUrl}/transactions/${e.hash}`, { signal: AbortSignal.timeout(12_000) });
     need(r.ok, r.status === 404 ? "not found on the network" : `Horizon answered ${r.status}`);
