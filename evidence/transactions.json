@@ -1,1 +1,72 @@
-[]
+[
+  {
+    "network": "testnet",
+    "hash": "0b8121b92a9b7bd7aefc97a1eaf3c4b50810de6ce04512703653fb4f6f4121af",
+    "ledger": 6422838,
+    "purpose": "Upload contract wasm",
+    "time": "2026-12-24T18:44:09.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "dc654934b737f4fccd633e68c1f6b17d02b380ac7b30fd8692a859fd166795d1",
+    "ledger": 6422839,
+    "purpose": "Deploy Sundial",
+    "time": "2026-12-24T18:44:14.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "18f8328d90935951657b47a48fa3f31b735f5d3d0d82ebe2b007cd1d24e29885",
+    "ledger": 6422883,
+    "purpose": "Test: grant 20 USDC for 75 seconds",
+    "time": "2026-12-24T18:47:54.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "627223a326301e7e0c817c62a2f5a48b42fbb9098583713fd0cd0b3ac4653940",
+    "ledger": 6422884,
+    "purpose": "Test: second grant sharing the allowance",
+    "time": "2026-12-24T18:47:59.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "85c0454b24936c0aac67f2a959c5376a9c5a1473d4199d8526d669aafe9e7434",
+    "ledger": 6422885,
+    "purpose": "Test: turn on USDC",
+    "time": "2026-12-24T18:48:04.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "8bd7b9d9f8135b0ac8da5408f89a530a0815a4799b1b022c5c535189f2fc21d1",
+    "ledger": 6422886,
+    "purpose": "Test: draw 5 USDC",
+    "time": "2026-12-24T18:48:09.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "a9a57a761b707b1cee061d40f07475f2722f44b35ab2a9ca1a12774d8be9f9c4",
+    "ledger": 6422887,
+    "purpose": "Test: end a grant early",
+    "time": "2026-12-24T18:48:14.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "320b713e4c35158d29887391c609596aa5c044be5f01b362c0de97169755308d",
+    "ledger": 6422900,
+    "purpose": "Test: anyone sweeps an ended grant",
+    "time": "2026-12-24T18:49:19.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "230f18dbc3c41ce900927ce4068105f7b4aa2d443003762064012731a510c476",
+    "ledger": 6422903,
+    "purpose": "Test: clear the token permission",
+    "time": "2026-12-24T18:49:34.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "561f9ea404e8a7a350d8bf93294f5de0d8807c64fe752b14276ce87318557c55",
+    "ledger": 6422904,
+    "purpose": "Fee-bumped grant, paid for by the sponsor",
+    "time": "2026-12-24T18:49:39Z"
+  }
+]

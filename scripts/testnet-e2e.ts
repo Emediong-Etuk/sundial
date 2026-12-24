@@ -64,7 +64,7 @@ const g = (over: Partial<GrantInput>): GrantInput => ({ from: payer.publicKey(),
 
 const endsAt = now() + 75;
 const short = (await act(payer, "Test: grant 20 USDC for 75 seconds", prepareGrant(net, g({ endsAt })))).value as bigint;
-const long = (await act(payer, "Test: second grant sharing the allowance", prepareGrant(net, g({ amount: 50_000_000n, endsAt: now() + 89 * 86_400 })))).value as bigint;
+const long = (await act(payer, "Test: second grant sharing the allowance", prepareGrant(net, g({ amount: 50_000_000n, endsAt: now() + 89 * 86_400 - 300 })))).value as bigint;
 assert.equal(await getPoolTotal(net, payer.publicKey(), "USDC"), 250_000_000n);
 step("two grants share one allowance of 25 USDC");
 
