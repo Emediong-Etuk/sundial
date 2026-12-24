@@ -2,9 +2,10 @@
 
 **Stellar approvals that end on the date you picked.**
 
+**Sundial runs on Stellar's test network.** It isn't on mainnet, and no real money has moved through it. The problem it solves is measured on real mainnet history.
+
 - Live site: **not published yet**
-- Mainnet contract: **not deployed yet**
-- Testnet contract: [`CCY77G2M57PQ2TZIR4P5ICUGVKSTNQKFZGC353LZCWYGNILPGU5MADXI`](https://stellar.expert/explorer/testnet/contract/CCY77G2M57PQ2TZIR4P5ICUGVKSTNQKFZGC353LZCWYGNILPGU5MADXI)
+- Contract, on testnet: [`CCY77G2M57PQ2TZIR4P5ICUGVKSTNQKFZGC353LZCWYGNILPGU5MADXI`](https://stellar.expert/explorer/testnet/contract/CCY77G2M57PQ2TZIR4P5ICUGVKSTNQKFZGC353LZCWYGNILPGU5MADXI)
 
 ## The problem
 
@@ -49,6 +50,8 @@ On a local network closing a ledger every second, a plain "10-minute" approval s
 2. Pick any other date from the past year. The page replays it against mainnet history in your browser.
 3. Drag the slider to 2.5 seconds.
 
+To go further, connect a wallet set to testnet. If it's empty, the approval form gives you free test XLM in one click.
+
 ## Run it locally
 
 You need Node 22.12 or later.
@@ -61,11 +64,7 @@ git clone https://github.com/Emediong-Etuk/sundial && cd sundial && npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The replay works straight away. To make approvals on the testnet contract, start it this way instead:
-
-```bash
-NEXT_PUBLIC_NETWORK=testnet npm run dev
-```
+Open http://localhost:3000. It uses the testnet contract, so you can make approvals with test money. If the first page is slow, `npm run build` then `npm start` is much faster.
 
 For the contract you also need [Rust](https://rustup.rs) and Stellar CLI 30.0.1 (`cargo install stellar-cli --version 30.0.1 --locked`):
 
@@ -82,7 +81,8 @@ stellar contract build
 | | |
 | --- | --- |
 | Wasm hash | `8d16876cc393a7215bed3d67d1da64bd5f693aed97000fd0604f43442cffccb6` |
-| Mainnet | Not deployed yet |
+| Mainnet | Not deployed. The deploy would cost about 17 XLM |
+| Example approval | [Number 7](https://stellar.expert/explorer/testnet/tx/cc44a9a10f97a75c4ae8de6c80f431265377b4b62e1b7620ed1ec3bb38a2da79): 20 XLM until 28 February 2027, with [one draw of 5 XLM](https://stellar.expert/explorer/testnet/tx/21d475169042b66b8e7333a37358bd9292ce4ae544282fbf5b913f879fd68142). Made by us |
 | Testnet deploy | [`dc654934…`](https://stellar.expert/explorer/testnet/tx/dc654934b737f4fccd633e68c1f6b17d02b380ac7b30fd8692a859fd166795d1), ledger 6,422,839 |
 
 ## `npm run verify`
@@ -92,10 +92,11 @@ Needs no wallet and no keys. It prints PASS or FAIL per line and exits non-zero 
 - recomputes both rows of the table above from mainnet
 - compares the wasm hash with a local build (skipped if you don't have the Stellar CLI)
 - looks up every recorded transaction
-- checks that no mainnet draw happened at or after an end date
+- compares the deployed code with the source build
+- checks every approval on the contract, and that no draw happened at or after an end date
 - checks that the contract itself holds no USDC or XLM
 
-Today it reports two failures, "Mainnet transactions" and "Mainnet contract", because mainnet isn't done.
+It should end with `All checks passed.` It also prints a note that Sundial isn't on mainnet. If Stellar has reset testnet since, the testnet checks say SKIP instead.
 
 ## Closest projects
 
@@ -107,6 +108,7 @@ Today it reports two failures, "Mainnet transactions" and "Mainnet contract", be
 
 ## Honest limitations
 
+- Testnet only. No real money has moved through Sundial, so nothing here shows how it behaves with real funds.
 - Unaudited. Caps are 50 USDC or 400 XLM per approval.
 - New approvals are not drifting at today's speed.
 - 89 days is the longest approval. That holds only while ledgers average 2.5 seconds or slower.

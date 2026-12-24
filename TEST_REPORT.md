@@ -11,7 +11,7 @@ Everything here was run on 24 December 2026. A line that says "not done" has not
 | Contract lint and format | `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check` | clean |
 | Website and fee sponsor units | `npm test -w apps/web` | 59 passed, 0 failed |
 | Types | `npm run typecheck` | clean |
-| Every page and flow in Chromium, desktop and 360px, on a simulated network | `npm run test:e2e -- --project chrome --project chrome-360` | 32 passed, 0 failed |
+| Every page and flow in Chromium, desktop and 360px, on a simulated network | `npm run test:e2e -- --project chrome --project chrome-360` | 34 passed, 0 failed |
 | Every contract action on Stellar testnet, using the website's own code | `npm run e2e:testnet` | passed |
 | The fee sponsor paying for a real testnet approval | same, with `SPONSOR_URL` set | passed. The sponsor paid 0.2108474 XLM, the payer 0 |
 | A person approving 5 XLM and ending it early in a real browser wallet, on testnet | by hand, approval 5 | passed. We drew 2 XLM in between. After it ended, drawing 3 XLM or the smallest unit was refused |
@@ -20,7 +20,7 @@ Everything here was run on 24 December 2026. A line that says "not done" has not
 | Accessibility, Lighthouse, all four pages | Lighthouse mobile preset | 100 on each |
 | Performance, Lighthouse, against live networks | Lighthouse mobile preset | home 97, approval 96, new 94, proof 97 |
 
-`npm run verify` passes on both mainnet ledger windows, the wasm hash and all 40 testnet transactions. It **fails** on "Mainnet transactions" and "Mainnet contract", because neither is done.
+`npm run verify` passes every check: both mainnet ledger windows, the wasm hash, all 43 testnet transactions, the deployed code, all 7 approvals on the contract, and its zero balances. It prints a note that Sundial isn't on mainnet.
 
 ## Speed experiment
 
@@ -51,7 +51,7 @@ This is a local network, not testnet or mainnet. Raw log: [`evidence/speed-exper
 
 - **Most real wallets.** One browser wallet has approved and ended an approval on testnet. Taking money and clearing the token permission haven't been done from a real wallet, and no phone wallet has been tried. Automated browser tests use a stand-in wallet.
 - **Firefox and Safari.** Both are configured in `apps/web/playwright.config.ts`, but we have only run Chromium.
-- **Mainnet.** Nothing has been deployed or sent there.
+- **Mainnet.** Nothing has been deployed or sent there. Sundial runs on testnet.
 - **Real users.** None yet.
 - **A screen reader.** We ran automated accessibility checks and keyboard tests only.
 - **An outside audit.** None.
