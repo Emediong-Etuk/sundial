@@ -35,7 +35,8 @@ interface Tx { network: string; hash: string; ledger: number; purpose: string; t
 
 export default function Proof() {
   const log = speed as ExperimentLog | null;
-  const sent = transactions as Tx[];
+  const live = (transactions as Tx[]).filter((t) => t.network === "mainnet");
+  const trial = (transactions as Tx[]).filter((t) => t.network !== "mainnet");
   return (
     <main id="main" className="page pt-8 pb-16">
       <h1>Check it yourself.</h1>
@@ -95,18 +96,11 @@ export default function Proof() {
       </Part>
 
       <Part title="Transactions">
-        {sent.length === 0 ? (
-          <p className="text-lg font-semibold">None recorded yet.</p>
-        ) : (
-          <ul className="divide-y divide-line">
-            {sent.map((t) => (
-              <li key={t.hash} className="flex flex-wrap items-baseline justify-between gap-x-6 py-2.5">
-                <span><strong>{t.purpose}</strong> <span className="text-soft">on {t.network}, ledger {t.ledger}</span></span>
-                <a className="link num" href={txUrl(makeNet(t.network as "mainnet" | "testnet"), t.hash)}>{t.hash.slice(0, 10)}…{t.hash.slice(-6)}</a>
-              </li>
-            ))}
-          </ul>
-        )}
+        {live.length === 0 ? <p className="text-lg font-semibold">None on mainnet yet.</p> : <Sent rows={live} />}
+        <details className="mt-4 border-t border-line pt-4">
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold">{trial.length} test network transactions, all made by us</summary>
+          <Sent rows={trial} />
+        </details>
       </Part>
 
       <Part title="Tests">
@@ -160,3 +154,16 @@ const Fact = ({ name, children }: { name: string; children: ReactNode }) => (
     <span>{children}</span>
   </div>
 );
+
+function Sent({ rows }: { rows: Tx[] }) {
+  return (
+    <ul className="divide-y divide-line">
+      {rows.map((t) => (
+        <li key={t.hash} className="flex flex-wrap items-baseline justify-between gap-x-6 py-2.5">
+          <span><strong>{t.purpose}</strong> <span className="text-soft">on {t.network}, ledger {t.ledger}</span></span>
+          <a className="link num" href={txUrl(makeNet(t.network as "mainnet" | "testnet"), t.hash)}>{t.hash.slice(0, 10)}…{t.hash.slice(-6)}</a>
+        </li>
+      ))}
+    </ul>
+  );
+}
