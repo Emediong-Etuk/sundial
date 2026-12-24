@@ -284,3 +284,7 @@ impl Sundial {
 
 #[cfg(test)]
 mod test;
+#[cfg(test)]
+mod test_edges;
+#[cfg(test)]
+mod test_invariants;

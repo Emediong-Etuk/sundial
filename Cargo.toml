@@ -9,3 +9,7 @@ lto = true
 codegen-units = 1
 panic = "abort"
 strip = "symbols"
+
+# Tests run the Soroban host; optimising it keeps 10,000 property sequences quick.
+[profile.test.package."*"]
+opt-level = 3

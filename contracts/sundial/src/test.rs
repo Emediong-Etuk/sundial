@@ -1,25 +1,29 @@
 extern crate std;
 use super::*;
 use soroban_sdk::{
-    testutils::{Address as _, Ledger},
+    testutils::{Address as _, EnvTestConfig, Ledger},
     token::{StellarAssetClient, TokenClient},
     Env,
 };
 
-const DAY: u64 = 86_400;
-const START: u64 = 1_798_000_000;
-const START_LEDGER: u32 = 66_168_268;
+pub const DAY: u64 = 86_400;
+pub const START: u64 = 1_798_000_000;
+pub const START_LEDGER: u32 = 66_168_268;
 
-struct S {
-    e: Env,
-    c: SundialClient<'static>,
-    t: Address,
-    from: Address,
-    sp: Address,
+pub struct S {
+    pub e: Env,
+    pub c: SundialClient<'static>,
+    pub t: Address,
+    pub x: Address,
+    pub from: Address,
+    pub sp: Address,
 }
 
-fn setup() -> S {
-    let e = Env::default();
+pub fn setup() -> S {
+    // Snapshots are off: thousands of property cases would write a file each.
+    let e = Env::new_with_config(EnvTestConfig {
+        capture_snapshot_at_drop: false,
+    });
     e.mock_all_auths();
     e.ledger().with_mut(|l| {
         l.timestamp = START;
@@ -34,19 +38,26 @@ fn setup() -> S {
     let x = e
         .register_stellar_asset_contract_v2(Address::generate(&e))
         .address();
-    let id = e.register(Sundial, (t.clone(), 1_000i128, x, 1_000i128));
+    let id = e.register(Sundial, (t.clone(), 1_000i128, x.clone(), 1_000i128));
     let from = Address::generate(&e);
     let sp = Address::generate(&e);
     StellarAssetClient::new(&e, &t).mint(&from, &10_000);
     let c = SundialClient::new(&e, &id);
-    S { e, c, t, from, sp }
+    S {
+        e,
+        c,
+        t,
+        x,
+        from,
+        sp,
+    }
 }
 
 impl S {
-    fn live(&self) -> u32 {
+    pub fn live(&self) -> u32 {
         self.e.ledger().sequence() + 3_110_399
     }
-    fn at(&self, secs: u64, close_ms: u64) {
+    pub fn at(&self, secs: u64, close_ms: u64) {
         self.e.ledger().with_mut(|l| {
             l.timestamp = START + secs;
             l.sequence_number = START_LEDGER + (secs * 1000 / close_ms) as u32;
@@ -127,10 +138,7 @@ fn stop_and_sweep() {
     let i2 =
         s.c.grant(&s.from, &s.sp, &s.t, &100, &(START + DAY), &s.live());
     s.c.stop(&id);
-    assert_eq!(
-        s.c.try_pull(&id, &1),
-        Err(Ok(Error::OverRemaining.into()))
-    );
+    assert_eq!(s.c.try_pull(&id, &1), Err(Ok(Error::OverRemaining.into())));
     assert_eq!(s.c.pool(&s.from, &s.t).total, 100);
     assert!(s.c.try_sweep(&i2).is_err());
     s.at(DAY, 5000);
@@ -146,10 +154,7 @@ fn rejects_bad_input() {
     assert_eq!(g(0, START + DAY, l), Err(Ok(Error::BadAmount.into())));
     assert_eq!(g(1001, START + DAY, l), Err(Ok(Error::OverCap.into())));
     assert_eq!(g(5, START, l), Err(Ok(Error::BadEndDate.into())));
-    assert_eq!(
-        g(5, START + 90 * DAY, l),
-        Err(Ok(Error::BadEndDate.into()))
-    );
+    assert_eq!(g(5, START + 90 * DAY, l), Err(Ok(Error::BadEndDate.into())));
     assert_eq!(
         g(5, START + 30 * DAY, s.e.ledger().sequence() + 518_400),
         Err(Ok(Error::AllowanceTooShort.into()))
