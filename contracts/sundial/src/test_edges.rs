@@ -18,7 +18,7 @@ fn empty_wallet_cannot_be_drawn_and_state_is_kept() {
     let s = setup();
     let id = grant(&s, 500, 7);
     let tk = TokenClient::new(&s.e, &s.t);
-    tk.transfer(&s.from, &Address::generate(&s.e), &9_900);
+    tk.transfer(&s.from, Address::generate(&s.e), &9_900);
     assert!(s.c.try_pull(&id, &500).is_err());
     assert_eq!(s.c.get(&id).remaining, 500);
     assert_eq!(s.c.pool(&s.from, &s.t).total, 500);
