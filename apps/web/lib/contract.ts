@@ -42,11 +42,15 @@ const u64 = (v: bigint | number) => nativeToScVal(BigInt(v), { type: "u64" });
 const u32 = (v: number) => nativeToScVal(v, { type: "u32" });
 
 async function read(net: Net, method: string, ...args: xdr.ScVal[]) {
+  return readFrom(net, net.contractId, method, ...args);
+}
+
+async function readFrom(net: Net, contract: string, method: string, ...args: xdr.ScVal[]) {
   const tx = new TransactionBuilder(new Account(READER, "0"), {
     fee: BASE_FEE,
     networkPassphrase: net.passphrase,
   })
-    .addOperation(new Contract(net.contractId).call(method, ...args))
+    .addOperation(new Contract(contract).call(method, ...args))
     .setTimeout(60)
     .build();
   const sim = await server(net).simulateTransaction(tx);
@@ -55,7 +59,10 @@ async function read(net: Net, method: string, ...args: xdr.ScVal[]) {
 }
 
 export async function getGrant(net: Net, id: bigint): Promise<Grant> {
-  const g = await read(net, "get", u64(id));
+  return toGrant(net, id, await read(net, "get", u64(id)));
+}
+
+function toGrant(net: Net, id: bigint, g: Record<string, never>): Grant {
   return {
     id,
     from: g.from,
@@ -72,6 +79,38 @@ export async function getGrant(net: Net, id: bigint): Promise<Grant> {
 
 export const getPoolTotal = async (net: Net, from: string, code: TokenCode): Promise<bigint> =>
   (await read(net, "pool", addr(from), addr(tokenId(net, code)))).total;
+
+/** Reads many approvals straight from contract storage, 200 at a time. Skips any the node has archived. */
+export async function listGrants(net: Net, ids: bigint[]): Promise<Grant[]> {
+  const contract = Address.fromString(net.contractId).toScAddress();
+  const out: Grant[] = [];
+  for (let i = 0; i < ids.length; i += 200) {
+    const batch = ids.slice(i, i + 200);
+    const keys = batch.map((id) =>
+      xdr.LedgerKey.contractData(
+        new xdr.LedgerKeyContractData({
+          contract,
+          key: xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Grant"), u64(id)]),
+          durability: xdr.ContractDataDurability.persistent,
+        }),
+      ),
+    );
+    const { entries } = await server(net).getLedgerEntries(...keys);
+    for (const e of entries) {
+      if (e.val.type !== "contractData") continue;
+      const id = (scValToNative(e.val.value.key) as [string, bigint])[1];
+      out.push(toGrant(net, id, scValToNative(e.val.value.val)));
+    }
+  }
+  return out.sort((a, b) => Number(a.id - b.id));
+}
+
+/** What the token itself still lets Sundial move for this payer. */
+export const getAllowance = (net: Net, from: string, code: TokenCode): Promise<bigint> =>
+  readFrom(net, tokenId(net, code), "allowance", addr(from), addr(net.contractId));
+
+export const balanceOf = (net: Net, who: string, code: TokenCode): Promise<bigint> =>
+  readFrom(net, tokenId(net, code), "balance", addr(who));
 
 export const getNextId = (net: Net): Promise<bigint> => read(net, "next_id");
 
