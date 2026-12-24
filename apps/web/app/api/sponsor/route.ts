@@ -9,6 +9,7 @@ import {
   type PaidRecord,
   RateLimiter,
   Refusal,
+  calledFn,
   validateInner,
 } from "@/lib/sponsor";
 import { nowSeconds } from "@/lib/when";
@@ -63,7 +64,7 @@ async function sponsorIt(inner: Transaction, payer: Keypair, now: number): Promi
   }
   const sim = await s.simulateTransaction(inner);
   if (rpc.Api.isSimulationError(sim)) {
-    const p = explainFailure(sim.error);
+    const p = explainFailure(sim.error, calledFn(inner));
     throw new Refusal(p.code, 409, p.message, p.fix);
   }
   const bump = TransactionBuilder.buildFeeBumpTransaction(payer, "1000", inner, net.passphrase);

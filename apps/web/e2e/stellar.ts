@@ -169,7 +169,7 @@ export class FakeStellar {
     const g = fn === "get" || fn === "pull" || fn === "stop" || fn === "sweep" ? this.grants[Number(args[0]) - 1] : null;
     if (g === undefined) return fail("HostError: Error(Contract, #6)");
     if (fn === "pull" && g && now() >= g.endsAt) return fail("HostError: Error(Contract, #7)");
-    if (fn === "pull" && g && (args[1] as bigint) > this.balance) return fail('HostError: Error(Contract, #10) data:["balance is not sufficient to spend"]');
+    if (fn === "pull" && g && (args[1] as bigint) > this.balance) return fail("HostError: Error(Contract, #10)");
     let value: xdr.ScVal = xdr.ScVal.scvVoid();
     if (fn === "get") value = grantVal(g!);
     if (fn === "pool") value = nativeToScVal({ live_until: 1, total: this.pool(String(args[0]), String(args[1])) }, { type: { live_until: ["symbol", "u32"], total: ["symbol", "i128"] } });

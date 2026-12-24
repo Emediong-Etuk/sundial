@@ -77,6 +77,14 @@ export function validateInner(raw: unknown, net: Net, limits: Limits, now: numbe
   return tx;
 }
 
+/** The contract function a validated transaction calls. */
+export function calledFn(tx: Transaction): string {
+  const op = tx.operations[0];
+  return op.type === "invokeHostFunction" && op.func.type === "hostFunctionTypeInvokeContract"
+    ? String(op.func.value.functionName)
+    : "";
+}
+
 /** The fields of a Horizon transaction record that spending limits need. */
 export interface PaidRecord {
   created_at: string;
