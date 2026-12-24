@@ -264,5 +264,19 @@
     "ledger": 6425173,
     "purpose": "Real wallet: end the approval early",
     "time": "2026-12-24T21:58:44Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "45554f5fe76e161f468e190b2081df1658ba845d5fb6eb638a599959ad07283d",
+    "ledger": 6425233,
+    "purpose": "Prepay contract storage",
+    "time": "2026-12-24T22:03:44.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "a64d64d8d0839a6e34e43ab04e197ad9f3535a4c3b7e9860e6b13e3b2d33bb13",
+    "ledger": 6425332,
+    "purpose": "Prepay contract storage, after more ledgers",
+    "time": "2026-12-24T22:11:59.000Z"
   }
 ]

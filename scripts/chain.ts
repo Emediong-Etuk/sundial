@@ -2,15 +2,17 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import {
   Address,
+  Contract,
   Keypair,
   nativeToScVal,
   Operation,
   rpc,
+  SorobanDataBuilder,
   type Transaction,
   TransactionBuilder,
-  type xdr,
+  xdr,
 } from "@stellar/stellar-sdk";
-import { server } from "../apps/web/lib/contract";
+import { maxLiveUntil, server } from "../apps/web/lib/contract";
 import { CAPS, type Net } from "../apps/web/lib/net";
 import { tokenId } from "../apps/web/lib/tokens";
 import type { Signer } from "../apps/web/lib/submit";
@@ -33,6 +35,23 @@ export async function build(net: Net, from: string, op: xdr.Operation): Promise<
     .setTimeout(180)
     .build();
   return op.body.type === "invokeHostFunction" ? s.prepareTransaction(tx) : tx;
+}
+
+/**
+ * Pays for the contract and its code to stay stored for as long as the network allows.
+ * Every grant tops this up, so without it the first payer after a deploy would cover months at once.
+ */
+export async function buildKeepAlive(net: Net, from: string, contractId: string, wasmHash: string): Promise<Transaction> {
+  const s = server(net);
+  const code = xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: Buffer.from(wasmHash, "hex") }));
+  const data = new SorobanDataBuilder().setReadOnly([new Contract(contractId).getFootprint(), code]).build();
+  const extendTo = (await maxLiveUntil(net)) - (await s.getLatestLedger()).sequence;
+  const tx = new TransactionBuilder(await s.getAccount(from), { fee: "10000", networkPassphrase: net.passphrase })
+    .addOperation(Operation.extendFootprintTtl({ extendTo }))
+    .setSorobanData(data)
+    .setTimeout(180)
+    .build();
+  return s.prepareTransaction(tx);
 }
 
 /** Sends, waits, and logs the transaction. A purpose is required so nothing goes unrecorded. */

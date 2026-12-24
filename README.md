@@ -113,6 +113,7 @@ Today it reports two failures, "Mainnet transactions" and "Mainnet contract", be
 - Dates are exact to one ledger.
 - A payer can empty their wallet, so an approval is not a guarantee of payment.
 - Only approvals made through Sundial are protected.
+- Each approval also tops up storage for the contract itself, by about 0.1 XLM for every day since the last approval. After a quiet spell, the next one costs more.
 - We pay network fees only while the fee wallet has funds.
 - Two people approving in the same few seconds can clash. The site then asks one of them to sign again.
 
