@@ -18,10 +18,11 @@ Everything here was run on 24 December 2026. A line that says "not done" has not
 | Contract built from a clean clone in a different folder | `stellar contract build` | identical wasm hash |
 | Ten-minute speed experiment | `npm run experiment` | plain ended near 120 s, Sundial at 600 s. See [below](#speed-experiment) |
 | Live site on Vercel | plain page requests | home, new, proof and approval pages return the right testnet data. Not run in our automated browser: Vercel's bot check blocks it |
+| A person on the live site | by hand, approval 8 | passed. The replay read live on a phone. On testnet, a real wallet approved 5 XLM, then ended it 25 seconds later |
 | Accessibility, Lighthouse, all four pages | Lighthouse mobile preset | 100 on each |
 | Performance, Lighthouse, against live networks | Lighthouse mobile preset | home 97, approval 96, new 94, proof 97 |
 
-`npm run verify` passes every check: both mainnet ledger windows, the wasm hash, all 43 testnet transactions, the deployed code, all 7 approvals on the contract, and its zero balances. It prints a note that Sundial isn't on mainnet.
+`npm run verify` passes every check: both mainnet ledger windows, the wasm hash, all 45 testnet transactions, the deployed code, all 8 approvals on the contract, and its zero balances. It prints a note that Sundial isn't on mainnet.
 
 ## Speed experiment
 
@@ -50,7 +51,7 @@ This is a local network, not testnet or mainnet. Raw log: [`evidence/speed-exper
 
 ## Not tested
 
-- **Most real wallets.** One browser wallet has approved and ended an approval on testnet. Taking money and clearing the token permission haven't been done from a real wallet, and no phone wallet has been tried. Automated browser tests use a stand-in wallet.
+- **Most real wallets.** One browser wallet has approved and ended approvals on testnet, both locally and on the live site. Taking money and clearing the token permission haven't been done from a real wallet, and no phone wallet has been tried. Automated browser tests use a stand-in wallet.
 - **Firefox and Safari.** Both are configured in `apps/web/playwright.config.ts`, but we have only run Chromium.
 - **Mainnet.** Nothing has been deployed or sent there. Sundial runs on testnet.
 - **Real users.** None yet.

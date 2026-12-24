@@ -299,5 +299,19 @@
     "ledger": 6425719,
     "purpose": "Example for judges: draw 5 XLM from approval 7",
     "time": "2026-12-24T22:44:14.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "f8317bf116799dfdb6d6ab7762e260c1cfae5aae6eed6957c15498f6d6f62d3f",
+    "ledger": 6426035,
+    "purpose": "Real wallet on the live site: approve 5 XLM",
+    "time": "2026-12-24T23:10:34Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "eb8c26343d32ddc630b63c90825172af05f3bce6b011eb599079a2f5eb607759",
+    "ledger": 6426040,
+    "purpose": "Real wallet on the live site: stop approval 8",
+    "time": "2026-12-24T23:10:59Z"
   }
 ]
