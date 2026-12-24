@@ -13,3 +13,4 @@ playwright-report/
 test_snapshots/
 .DS_Store
 .next-*/
+next-env.d.ts

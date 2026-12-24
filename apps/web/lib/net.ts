@@ -1,4 +1,4 @@
-import deployment from "../../../evidence/deployment.json";
+import deployment from "../../../evidence/deployment.json" with { type: "json" };
 
 /** Kept free of the Stellar SDK, so pages that only read history stay small. */
 
