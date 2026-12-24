@@ -1,0 +1,26 @@
+{
+  "name": "sundial-monorepo",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run build -w apps/web",
+    "start": "npm run start -w apps/web",
+    "typecheck": "npm run typecheck -w apps/web && tsc --noEmit -p scripts",
+    "test": "cargo test && npm test -w apps/web",
+    "test:e2e": "npm run test:e2e -w apps/web",
+    "verify": "tsx scripts/verify.ts",
+    "experiment": "tsx scripts/speed-experiment.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}
