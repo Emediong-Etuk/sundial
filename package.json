@@ -1,6 +1,7 @@
 {
   "name": "sundial-monorepo",
   "private": true,
+  "type": "module",
   "license": "MIT",
   "engines": {
     "node": ">=22.12"
@@ -16,9 +17,12 @@
     "test": "cargo test && npm test -w apps/web",
     "test:e2e": "npm run test:e2e -w apps/web",
     "verify": "tsx scripts/verify.ts",
-    "experiment": "tsx scripts/speed-experiment.ts"
+    "experiment": "tsx scripts/speed-experiment.ts",
+    "e2e:testnet": "tsx scripts/testnet-e2e.ts",
+    "deploy": "tsx scripts/deploy.ts"
   },
   "devDependencies": {
+    "@stellar/stellar-sdk": "17.4.0",
     "@types/node": "^26.6.12",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3"
