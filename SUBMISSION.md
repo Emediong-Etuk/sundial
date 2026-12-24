@@ -33,4 +33,4 @@ Used by [number] people outside the team.
 
 **Built with:** Soroban SDK 30, Stellar CLI, JavaScript SDK, Stellar Wallets Kit, Horizon, Stellar RPC
 
-**Links:** https://github.com/Emediong-Etuk/sundial, https://sundial-nine-delta.vercel.app, [pitch video], [technical video]
+**Links:** https://github.com/Emediong-Etuk/sundial, https://sundial-nine-delta.vercel.app

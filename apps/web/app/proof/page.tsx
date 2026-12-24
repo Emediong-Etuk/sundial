@@ -11,16 +11,10 @@ import speed from "../../../../evidence/speed-experiment.json";
 import team from "../../../../evidence/team.json";
 import tests from "../../../../evidence/tests.json";
 import transactions from "../../../../evidence/transactions.json";
-import recorded from "../../../../evidence/videos.json";
 
 export const metadata: Metadata = { title: "Proof" };
 
 const REPO = "https://github.com/Emediong-Etuk/sundial";
-/** Add the .mp4 and .vtt to public/videos, then switch it on in evidence/videos.json. */
-const VIDEOS = [
-  { file: "pitch", name: "Sundial in 75 seconds" },
-  { file: "walkthrough", name: "How it works, in under 3 minutes" },
-] as const;
 const LIMITS = [
   ...(net.name === "testnet" ? ["Sundial runs on Stellar's test network, so no real money has moved through it. It isn't on mainnet yet. The ledger times above are real mainnet history."] : []),
   "Nobody has audited this contract. Limits are low on purpose: 50 USDC or 400 XLM per approval.",
@@ -116,25 +110,8 @@ export default function Proof() {
         <p className="mt-3 text-sm"><a className="link" href={`${REPO}/blob/main/TEST_REPORT.md`}>Full test report</a>, including what we haven&apos;t tested.</p>
       </Part>
 
-      <Part title="What Sundial can't do">
+      <Part title="What Sundial can't do" tour="limits">
         <ul className="max-w-prose list-disc space-y-2 pl-5 marker:text-sun">{LIMITS.map((l) => <li key={l}>{l}</li>)}</ul>
-      </Part>
-
-      <Part title="Videos" tour="videos">
-        <div className="grid gap-8 md:grid-cols-2">
-          {VIDEOS.map((v) => (
-            <div key={v.file}>
-              <h3>{v.name}</h3>
-              {recorded[v.file] ? (
-                <video controls preload="metadata" className="mt-2 aspect-video w-full rounded-md bg-ink" src={`/videos/${v.file}.mp4`}>
-                  <track kind="captions" srcLang="en" label="English" src={`/videos/${v.file}.vtt`} default />
-                </video>
-              ) : (
-                <p className="mt-1 text-soft">Not recorded yet.</p>
-              )}
-            </div>
-          ))}
-        </div>
       </Part>
     </main>
   );

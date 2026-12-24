@@ -21,7 +21,7 @@ const STEPS: Step[] = [
     ? { path: `/a/${example}`, target: "approval", title: "An approval that keeps its date", text: `This one is live on ${net.name === "mainnet" ? "Stellar mainnet" : "Stellar's test network, with test money"}. The end date is a moment in time, so ledger speed can't move it.` }
     : { path: "/proof", target: "contract", title: "The contract", text: "The contract's address, its code fingerprint and how much it has been used are all here." },
   { path: "/proof", target: "experiment", title: "The speed experiment", text: "We run both kinds of approval on a local network with fast ledgers, and record what happens to each." },
-  { path: "/proof", target: "videos", title: "See it in use", text: "The videos live here. That's the tour. Make an approval whenever you're ready." },
+  { path: "/proof", target: "limits", title: "What it can't do", text: "These are the limits, in plain words. That's the tour. Make an approval whenever you're ready." },
 ];
 
 const Ctx = createContext<() => void>(() => {});
