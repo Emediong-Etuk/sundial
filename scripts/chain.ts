@@ -35,14 +35,17 @@ export async function build(net: Net, from: string, op: xdr.Operation): Promise<
   return op.body.type === "invokeHostFunction" ? s.prepareTransaction(tx) : tx;
 }
 
-export async function send(net: Net, k: Keypair, tx: Transaction) {
+/** Sends, waits, and logs the transaction. A purpose is required so nothing goes unrecorded. */
+export async function send(net: Net, k: Keypair, tx: Transaction, purpose: string) {
   tx.sign(k);
   const s = server(net);
   const r = await s.sendTransaction(tx);
   if (r.status !== "PENDING") throw new Error(`not accepted: ${r.status} ${r.errorResult?.result.type ?? ""}`);
   const done = await s.pollTransaction(r.hash, { attempts: 60, sleepStrategy: () => 500 });
   if (done.status !== rpc.Api.GetTransactionStatus.SUCCESS) throw new Error(`${r.hash} ended as ${done.status}`);
-  return { hash: r.hash, ledger: done.ledger, time: new Date(done.createdAt * 1000).toISOString(), value: done.returnValue };
+  const sent = { hash: r.hash, ledger: done.ledger, time: new Date(done.createdAt * 1000).toISOString(), value: done.returnValue };
+  record(net, purpose, sent);
+  return sent;
 }
 
 export const xlm = (stroops: string | bigint) => `${(Number(stroops) / 1e7).toFixed(7)} XLM`;
@@ -75,7 +78,7 @@ export interface Evidence {
 const LOG = new URL("evidence/transactions.json", root);
 export const readEvidence = (): Evidence[] => JSON.parse(readFileSync(LOG, "utf8"));
 
-/** Written the moment a transaction confirms, so the log can't drift from what happened. */
+/** Written the moment a transaction confirms. Keep entries from runs that stop early: they happened too. */
 export function record(net: Net, purpose: string, t: { hash: string; ledger: number; time: string }) {
   if (net.name === "local") return;
   const all = readEvidence();

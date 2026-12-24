@@ -1,6 +1,48 @@
 [
   {
     "network": "testnet",
+    "hash": "56ba2f869481e8b8813dad2b6457ca985498145a5bf2ba0589f927ccb5dcb549",
+    "ledger": 6422828,
+    "purpose": "Test setup: create a throwaway USDC",
+    "time": "2026-12-24T18:43:19.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "df07f241867093facd86c046b0412877d276510d7575a4a0d75dc5573e259d8c",
+    "ledger": 6422829,
+    "purpose": "Test setup: upload wasm",
+    "time": "2026-12-24T18:43:24.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "0fb38209ad3c693b626d092fa577c6a9c8792224d314902414938beaffbc5387",
+    "ledger": 6422830,
+    "purpose": "Test setup: deploy a test copy",
+    "time": "2026-12-24T18:43:29.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "fecdf98d2148c8553934cebd2557989b056ee03f01fcae9d7968892f08672515",
+    "ledger": 6422831,
+    "purpose": "Test setup: payer turns on test USDC",
+    "time": "2026-12-24T18:43:34.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "551da8e8d2c2a88ed9c962cd76bb5291e5d1889c97b045ff78b7895c7f627c6d",
+    "ledger": 6422832,
+    "purpose": "Test setup: give the payer 100 test USDC",
+    "time": "2026-12-24T18:43:39.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "0a518e72c0705cf561f9df611589ab4881ef4569265e581aea47551182ff8b8b",
+    "ledger": 6422833,
+    "purpose": "Test: grant 20 USDC for 75 seconds (run stopped after this)",
+    "time": "2026-12-24T18:43:44.000Z"
+  },
+  {
+    "network": "testnet",
     "hash": "0b8121b92a9b7bd7aefc97a1eaf3c4b50810de6ce04512703653fb4f6f4121af",
     "ledger": 6422838,
     "purpose": "Upload contract wasm",
@@ -12,6 +54,139 @@
     "ledger": 6422839,
     "purpose": "Deploy Sundial",
     "time": "2026-12-24T18:44:14.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "ba04161969df27d15aaf9384583c4462e477c539369fcb8de678720f6864b23b",
+    "ledger": 6422849,
+    "purpose": "Test setup: create a throwaway USDC",
+    "time": "2026-12-24T18:45:04.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "8059d790bcb7ac0ec3631f449d8486df3eedf637c161eb8e4c0b8c8848bcd4d4",
+    "ledger": 6422850,
+    "purpose": "Test setup: upload wasm",
+    "time": "2026-12-24T18:45:09.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "8dbf2ab5c0142c4cd733558ba5b6358737840de1e4f20a29e6543315b0758d6a",
+    "ledger": 6422851,
+    "purpose": "Test setup: deploy a test copy",
+    "time": "2026-12-24T18:45:14.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "3dbecf8499caa525f52055cb2fa738300b71c6e439593df98a7b3c989cb7fc15",
+    "ledger": 6422852,
+    "purpose": "Test setup: payer turns on test USDC",
+    "time": "2026-12-24T18:45:19.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "155c12f6d9a4fe23f173a919556d498af1a137fe9807391973e3bb959c0cc44d",
+    "ledger": 6422853,
+    "purpose": "Test setup: give the payer 100 test USDC",
+    "time": "2026-12-24T18:45:24.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "b56147c48986f192eac7b38fa4f12f36cf86db0f2c651a8384bf14837ab23521",
+    "ledger": 6422854,
+    "purpose": "Test: grant 20 USDC for 75 seconds",
+    "time": "2026-12-24T18:45:29.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "aa91d46ebc75e174fa1e1b35f44926f4782458f6292f02af1fa74327ad8e0cf0",
+    "ledger": 6422855,
+    "purpose": "Test: second grant sharing the allowance (run stopped after this)",
+    "time": "2026-12-24T18:45:34.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "ecb7ab14deaccaf39112bc3af629d9a31288517308d9b3dad86ddbd3dac12e8b",
+    "ledger": 6422859,
+    "purpose": "Probe: grant 0.000001 USDC to read real error texts",
+    "time": "2026-12-24T18:45:54.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "cc1617f6561d477e0e2d6ef9ef66a9da3d84683a965235f4ca7d2e59bb48d085",
+    "ledger": 6422860,
+    "purpose": "Probe: spender turns on USDC",
+    "time": "2026-12-24T18:45:59.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "74675e11075efec98e56960ec6516637517ba856bc0217c1e6a3c1633079ce7e",
+    "ledger": 6422861,
+    "purpose": "Probe: payer turns on USDC",
+    "time": "2026-12-24T18:46:04.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "18fe49112a49b4f25690efb99ea8fc6bf5cbdb1f290a2c0a2f0f99fea23d374e",
+    "ledger": 6422862,
+    "purpose": "Probe: grant 400 XLM",
+    "time": "2026-12-24T18:46:09.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "72b5cd57c26be9c1dcbffbb33ec704430aca5a0d787fca2ce4ef999d7fa90116",
+    "ledger": 6422863,
+    "purpose": "Probe: clear the token permission",
+    "time": "2026-12-24T18:46:14.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "ed26b984df6941036cd411fc4817437d61633af4dd76cd546ab052d44266634b",
+    "ledger": 6422864,
+    "purpose": "Probe: grant 400 XLM again",
+    "time": "2026-12-24T18:46:19.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "ef992e8bfefdaac7008033042ff51261043a6df0aef9f5db5a02d0868e852d31",
+    "ledger": 6422865,
+    "purpose": "Probe: empty the payer wallet",
+    "time": "2026-12-24T18:46:24.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "e4fffc5c858266f12418f062046ff847789afd3afa069248d4c39a6d8201c2b8",
+    "ledger": 6422878,
+    "purpose": "Test setup: create a throwaway USDC",
+    "time": "2026-12-24T18:47:29.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "62239bc36c9595259973b8a2bde276180fadcb981ffa570fbf555bd093626923",
+    "ledger": 6422879,
+    "purpose": "Test setup: upload wasm",
+    "time": "2026-12-24T18:47:34.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "d435dc182437afe8e282e3853ba7ed0d65ec4094062e1a93dbff0b8c1d66de39",
+    "ledger": 6422880,
+    "purpose": "Test setup: deploy a test copy",
+    "time": "2026-12-24T18:47:39.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "83731fa9590a0dc44cd646566e79600623e4403ea56446b88e55376197972956",
+    "ledger": 6422881,
+    "purpose": "Test setup: payer turns on test USDC",
+    "time": "2026-12-24T18:47:44.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "aa1b533f781c3c73dc4a44451260c1521500bc7cadff8e6c459ea0af7e8e91b5",
+    "ledger": 6422882,
+    "purpose": "Test setup: give the payer 100 test USDC",
+    "time": "2026-12-24T18:47:49.000Z"
   },
   {
     "network": "testnet",

@@ -48,16 +48,16 @@ async function refused(code: string, what: string, tx: Promise<unknown>) {
 // A throwaway "USDC" we can mint. Circle's testnet USDC needs a web faucet.
 net.usdcIssuer = issuer.publicKey();
 const usdc = new Asset("USDC", issuer.publicKey());
-await send(net, issuer, await build(net, issuer.publicKey(), Operation.createStellarAssetContract({ asset: usdc })));
-const up = await send(net, issuer, await build(net, issuer.publicKey(), uploadOp()));
+await send(net, issuer, await build(net, issuer.publicKey(), Operation.createStellarAssetContract({ asset: usdc })), "Test setup: create a throwaway USDC");
+const up = await send(net, issuer, await build(net, issuer.publicKey(), uploadOp()), "Test setup: upload wasm");
 const wasm = Buffer.from(scValToNative(up.value!)).toString("hex");
 assert.equal(wasm, deployed.wasmHash);
-const made = await send(net, issuer, await build(net, issuer.publicKey(), createOp(net, issuer.publicKey(), wasm)));
+const made = await send(net, issuer, await build(net, issuer.publicKey(), createOp(net, issuer.publicKey(), wasm)), "Test setup: deploy a test copy");
 net.contractId = String(scValToNative(made.value!));
 console.log(`Test contract ${net.contractId}`);
 
-await signAndSend(net, await prepareTrustline(net, payer.publicKey()), signerFor(net, payer));
-await send(net, issuer, await build(net, issuer.publicKey(), Operation.payment({ destination: payer.publicKey(), asset: usdc, amount: "100" })));
+await act(payer, "Test setup: payer turns on test USDC", prepareTrustline(net, payer.publicKey()));
+await send(net, issuer, await build(net, issuer.publicKey(), Operation.payment({ destination: payer.publicKey(), asset: usdc, amount: "100" })), "Test setup: give the payer 100 test USDC");
 
 const now = () => Math.floor(Date.now() / 1000);
 const g = (over: Partial<GrantInput>): GrantInput => ({ from: payer.publicKey(), spender: spender.publicKey(), code: "USDC", amount: 200_000_000n, endsAt: now() + 75, ...over });

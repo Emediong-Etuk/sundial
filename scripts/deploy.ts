@@ -11,7 +11,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { Address, Keypair, scValToNative } from "@stellar/stellar-sdk";
 import { makeNet } from "../apps/web/lib/net";
-import { build, createOp, record, root, send, uploadOp, WASM, xlm } from "./chain";
+import { build, createOp, root, send, uploadOp, WASM, xlm } from "./chain";
 
 const env = new URL(".env", root);
 if (existsSync(env)) process.loadEnvFile(env);
@@ -34,11 +34,10 @@ const go = args.includes("--send") && (name === "testnet" || args.includes("--i-
 if (!go) {
   console.log("The create step can only be priced once the wasm is on chain. It is usually far cheaper.\nNothing was sent.");
 } else {
-  record(net, "Upload contract wasm", await send(net, key, upload));
+  await send(net, key, upload, "Upload contract wasm");
   const create = await build(net, key.publicKey(), createOp(net, key.publicKey(), wasmHash));
   console.log(`Create    at most ${xlm(create.fee)}`);
-  const made = await send(net, key, create);
-  record(net, "Deploy Sundial", made);
+  const made = await send(net, key, create, "Deploy Sundial");
   const contractId = made.value ? String(scValToNative(made.value)) : "";
   Address.fromString(contractId);
   saved[name] = { contractId, hash: made.hash, ledger: made.ledger, time: made.time };

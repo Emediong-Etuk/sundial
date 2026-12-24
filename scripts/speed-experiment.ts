@@ -41,13 +41,13 @@ for (const k of [deployer, payer, plainSpender, sundialSpender]) {
 
 // A fresh local network has no contract for XLM yet. If this one does, carry on.
 await build(net, deployer.publicKey(), Operation.createStellarAssetContract({ asset: Asset.native() }))
-  .then((tx) => send(net, deployer, tx))
+  .then((tx) => send(net, deployer, tx, "native token"))
   .catch((e) => {
     if (!/exist/i.test(String(e))) throw e;
   });
-const up = await send(net, deployer, await build(net, deployer.publicKey(), uploadOp()));
+const up = await send(net, deployer, await build(net, deployer.publicKey(), uploadOp()), "wasm");
 const hash = Buffer.from(scValToNative(up.value!)).toString("hex");
-const made = await send(net, deployer, await build(net, deployer.publicKey(), createOp(net, deployer.publicKey(), hash)));
+const made = await send(net, deployer, await build(net, deployer.publicKey(), createOp(net, deployer.publicKey(), hash)), "deploy");
 net.contractId = String(scValToNative(made.value!));
 
 /** A ledger's number and close time, read together. */
@@ -63,6 +63,7 @@ await send(
   net,
   payer,
   await build(net, payer.publicKey(), token.call("approve", addr(payer.publicKey()), addr(plainSpender.publicKey()), nativeToScVal(1_000_000n, { type: "i128" }), nativeToScVal(plainEnds, { type: "u32" }))),
+  "plain approval",
 );
 const endsAt = start.time + SECONDS;
 const granted = await signAndSend(
@@ -85,7 +86,7 @@ async function attempt(kind: Try["kind"]) {
     if (kind === "plain") {
       const me = plainSpender.publicKey();
       const tx = await build(net, me, token.call("transfer_from", addr(me), addr(payer.publicKey()), addr(me), nativeToScVal(1n, { type: "i128" })));
-      const r = await send(net, plainSpender, tx);
+      const r = await send(net, plainSpender, tx, "plain draw");
       detail = r.hash;
       at = { ledger: r.ledger, time: Date.parse(r.time) / 1000 };
     } else {
