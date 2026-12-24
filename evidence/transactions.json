@@ -257,5 +257,12 @@
     "ledger": 6425140,
     "purpose": "Test account draws 2 XLM from the real-wallet approval",
     "time": "2026-12-24T21:55:59.000Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "72c1d62d2c3956385c833fec3c0d06354a6f770029e284b8ea1ab62c60d411a9",
+    "ledger": 6425173,
+    "purpose": "Real wallet: end the approval early",
+    "time": "2026-12-24T21:58:44Z"
   }
 ]
