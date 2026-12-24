@@ -26,7 +26,7 @@ export function Experiment({ log }: { log: ExperimentLog }) {
       <div className="relative mt-6 pb-8" onMouseLeave={() => setOn(null)}>
         {ROWS.map((r) => (
           <div key={r.kind} className="mb-3">
-            <p className="flex items-baseline justify-between">
+            <p className="flex items-baseline gap-x-3">
               <span className="font-semibold">{r.name}</span>
               <span className="num text-soft">last draw at {clock(log[r.kind].lastSuccessSecond)}</span>
             </p>
@@ -40,8 +40,8 @@ export function Experiment({ log }: { log: ExperimentLog }) {
                   style={{ left: pct(a.second) }}
                 >
                   <span
-                    className="block rounded-full border-[1.5px]"
-                    style={{ borderColor: a.ok ? r.color : "var(--edge)", background: a.ok ? r.color : "transparent", height: a.ok ? "1.1rem" : ".45rem", width: ".3rem" }}
+                    className="block w-[3px] rounded-full border sm:w-[.3rem] sm:border-[1.5px]"
+                    style={{ borderColor: a.ok ? r.color : "var(--edge)", background: a.ok ? r.color : "transparent", height: a.ok ? "1.1rem" : ".45rem" }}
                   />
                 </span>
               ))}
@@ -51,13 +51,13 @@ export function Experiment({ log }: { log: ExperimentLog }) {
         <div className="pointer-events-none absolute inset-x-1.5 top-0 bottom-0" aria-hidden>
           <div className="absolute top-6 bottom-6 border-l-2 border-dashed border-ink" style={{ left: pct(log.promisedSeconds) }} />
           {[0, 120, 240, 360, 480].map((s) => (
-            <span key={s} className="num absolute bottom-0 -translate-x-1/2 text-sm text-soft first:translate-x-0" style={{ left: pct(s) }}>{clock(s)}</span>
+            <span key={s} className="num absolute bottom-0 -translate-x-1/2 text-sm text-soft" style={{ left: pct(s), translate: s === 0 ? "-.375rem" : undefined }}>{clock(s)}</span>
           ))}
           <span className="num absolute bottom-0 -translate-x-1/2 text-sm font-semibold" style={{ left: pct(log.promisedSeconds) }}>{clock(log.promisedSeconds)}</span>
         </div>
       </div>
       <figcaption>
-        <p className="num min-h-12 text-sm" aria-live="off">
+        <p className="num mt-3 min-h-12 text-sm" aria-live="off">
           {on
             ? `${clock(on.second)}, ledger ${on.ledger}, ${on.kind === "plain" ? "normal approval" : "Sundial"}: ${on.ok ? "draw went through" : `refused. ${on.detail}`}`
             : "Tall marks went through. Small hollow marks were refused. The dashed line is the ten minutes both approvals promised."}
