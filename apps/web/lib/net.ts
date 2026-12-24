@@ -1,4 +1,5 @@
 import { Asset, Networks } from "@stellar/stellar-sdk";
+import deployment from "../../../evidence/deployment.json";
 
 /** Everything that differs between networks, in one place. */
 export interface Net {
@@ -47,7 +48,7 @@ const DEFAULTS = {
 
 export function makeNet(
   name: "mainnet" | "testnet",
-  contractId: string,
+  contractId = "",
   over: { rpcUrl?: string; horizonUrl?: string } = {},
 ): Net {
   const d = DEFAULTS[name];
@@ -60,10 +61,22 @@ export function makeNet(
   };
 }
 
+interface Deployment {
+  contractId: string;
+  hash: string;
+  ledger: number;
+  time: string;
+}
+
+/** Where the contract is deployed, from the evidence folder. Null means not deployed. */
+export const deployed: { wasmHash: string; mainnet: Deployment | null; testnet: Deployment | null } = deployment;
+
+const name = process.env.NEXT_PUBLIC_NETWORK === "testnet" ? "testnet" : "mainnet";
+
 /** The network this build of the site talks to. */
 export const net: Net = makeNet(
-  process.env.NEXT_PUBLIC_NETWORK === "testnet" ? "testnet" : "mainnet",
-  process.env.NEXT_PUBLIC_CONTRACT_ID ?? "",
+  name,
+  process.env.NEXT_PUBLIC_CONTRACT_ID || deployed[name]?.contractId || "",
   {
     rpcUrl: process.env.NEXT_PUBLIC_RPC_URL,
     horizonUrl: process.env.NEXT_PUBLIC_HORIZON_URL,
