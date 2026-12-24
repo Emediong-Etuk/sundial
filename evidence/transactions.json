@@ -243,5 +243,19 @@
     "ledger": 6422904,
     "purpose": "Fee-bumped grant, paid for by the sponsor",
     "time": "2026-12-24T18:49:39Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "fd7f3db6270aaf764ca9dd3f29751bd491513a139feeaff3f3f99b70f289b79f",
+    "ledger": 6425131,
+    "purpose": "Real wallet: approve 5 XLM",
+    "time": "2026-12-24T21:55:14Z"
+  },
+  {
+    "network": "testnet",
+    "hash": "5f5a37f88c9579c5fe4d7af4cfda1aee2648047557c4bb5170df2c1a524a5770",
+    "ledger": 6425140,
+    "purpose": "Test account draws 2 XLM from the real-wallet approval",
+    "time": "2026-12-24T21:55:59.000Z"
   }
 ]
