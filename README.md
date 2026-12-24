@@ -32,6 +32,8 @@ flowchart LR
   T -- "3. straight from payer to spender" --> S
 ```
 
+On a local network closing a ledger every second, a plain "10-minute" approval stopped working after about 2 minutes. Sundial's stopped at 10. [Raw log](evidence/speed-experiment.json).
+
 ## For judges
 
 | Question | Where to look |
