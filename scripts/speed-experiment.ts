@@ -6,7 +6,7 @@
  *   npm run experiment
  */
 import { writeFileSync } from "node:fs";
-import { Contract, Keypair, nativeToScVal, Networks, rpc, scValToNative } from "@stellar/stellar-sdk";
+import { Asset, Contract, Keypair, nativeToScVal, Networks, Operation, rpc, scValToNative } from "@stellar/stellar-sdk";
 import { prepareGrant, preparePull, server } from "../apps/web/lib/contract";
 import { type Net } from "../apps/web/lib/net";
 import { tokenId } from "../apps/web/lib/tokens";
@@ -39,6 +39,12 @@ for (const k of [deployer, payer, plainSpender, sundialSpender]) {
   if (!r.ok) throw new Error(`friendbot answered ${r.status}. Is quickstart ready?`);
 }
 
+// A fresh local network has no contract for XLM yet. If this one does, carry on.
+await build(net, deployer.publicKey(), Operation.createStellarAssetContract({ asset: Asset.native() }))
+  .then((tx) => send(net, deployer, tx))
+  .catch((e) => {
+    if (!/exist/i.test(String(e))) throw e;
+  });
 const up = await send(net, deployer, await build(net, deployer.publicKey(), uploadOp()));
 const hash = Buffer.from(scValToNative(up.value!)).toString("hex");
 const made = await send(net, deployer, await build(net, deployer.publicKey(), createOp(net, deployer.publicKey(), hash)));
