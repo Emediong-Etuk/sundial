@@ -1,0 +1,5 @@
+# Pinned so a local build reproduces the deployed wasm byte for byte.
+[toolchain]
+channel = "1.97.0"
+targets = ["wasm32v1-none"]
+components = ["rustfmt", "clippy"]
