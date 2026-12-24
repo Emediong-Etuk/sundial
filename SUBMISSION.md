@@ -12,7 +12,7 @@ On Stellar, a "30-day" spending approval is stored as 518,400 ledgers, not as a 
 
 Sundial is a small Soroban contract, live on testnet, that makes the date hold. You approve someone to draw up to a set amount of USDC or XLM until a real date. Every draw is checked against the ledger's timestamp, so the approval ends on time at any ledger speed. Funds stay in the payer's wallet until they are drawn. There is no admin and no upgrade path.
 
-**Try it without a wallet:** replay any approval from the past year against real mainnet history at [live link].
+**Try it without a wallet:** replay any approval from the past year against real mainnet history at https://sundial-nine-delta.vercel.app.
 
 **Check it yourself:** `npm run verify` recomputes the ledger claims, checks every recorded transaction and compares the deployed code with the source.
 
@@ -25,4 +25,4 @@ Used by [number] people outside the team.
 
 **Built with:** Soroban SDK 30, Stellar CLI, JavaScript SDK, Stellar Wallets Kit, Horizon, Stellar RPC
 
-**Links:** https://github.com/Emediong-Etuk/sundial, [live site], [pitch video], [technical video]
+**Links:** https://github.com/Emediong-Etuk/sundial, https://sundial-nine-delta.vercel.app, [pitch video], [technical video]

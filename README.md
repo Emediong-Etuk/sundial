@@ -4,7 +4,7 @@
 
 **Sundial runs on Stellar's test network.** It isn't on mainnet, and no real money has moved through it. The problem it solves is measured on real mainnet history.
 
-- Live site: **not published yet**
+- Live site: https://sundial-nine-delta.vercel.app
 - Contract, on testnet: [`CCY77G2M57PQ2TZIR4P5ICUGVKSTNQKFZGC353LZCWYGNILPGU5MADXI`](https://stellar.expert/explorer/testnet/contract/CCY77G2M57PQ2TZIR4P5ICUGVKSTNQKFZGC353LZCWYGNILPGU5MADXI)
 
 ## The problem
@@ -46,7 +46,7 @@ On a local network closing a ledger every second, a plain "10-minute" approval s
 
 ## Try it in 60 seconds, no wallet
 
-1. Open the home page. The two hands show the date promised in August and the date it really ended.
+1. Open [the live site](https://sundial-nine-delta.vercel.app). The two hands show the date promised in August and the date it really ended.
 2. Pick any other date from the past year. The page replays it against mainnet history in your browser.
 3. Drag the slider to 2.5 seconds.
 

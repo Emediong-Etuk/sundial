@@ -17,6 +17,7 @@ Everything here was run on 24 December 2026. A line that says "not done" has not
 | A person approving 5 XLM and ending it early in a real browser wallet, on testnet | by hand, approval 5 | passed. We drew 2 XLM in between. After it ended, drawing 3 XLM or the smallest unit was refused |
 | Contract built from a clean clone in a different folder | `stellar contract build` | identical wasm hash |
 | Ten-minute speed experiment | `npm run experiment` | plain ended near 120 s, Sundial at 600 s. See [below](#speed-experiment) |
+| Live site on Vercel | plain page requests | home, new, proof and approval pages return the right testnet data. Not run in our automated browser: Vercel's bot check blocks it |
 | Accessibility, Lighthouse, all four pages | Lighthouse mobile preset | 100 on each |
 | Performance, Lighthouse, against live networks | Lighthouse mobile preset | home 97, approval 96, new 94, proof 97 |
 
