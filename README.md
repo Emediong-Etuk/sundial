@@ -6,6 +6,7 @@
 
 - Live site: https://sundial-nine-delta.vercel.app
 - Contract, on testnet: [`CCY77G2M57PQ2TZIR4P5ICUGVKSTNQKFZGC353LZCWYGNILPGU5MADXI`](https://stellar.expert/explorer/testnet/contract/CCY77G2M57PQ2TZIR4P5ICUGVKSTNQKFZGC353LZCWYGNILPGU5MADXI)
+- [How to run it](#how-to-run) and [verify it on-chain](#verify-it-on-chain)
 
 ## The problem
 
@@ -52,19 +53,54 @@ On a local network closing a ledger every second, a plain "10-minute" approval s
 
 To go further, connect a wallet set to testnet. If it's empty, the approval form gives you free test XLM in one click.
 
-## Run it locally
+## How to run
 
-You need Node 22.12 or later.
+You need [Node](https://nodejs.org) 22.12 or later. You don't need Rust, a wallet, any keys or a `.env` file.
+
+**1. Set up**
 
 ```bash
-git clone https://github.com/Emediong-Etuk/sundial && cd sundial && npm install
+git clone https://github.com/Emediong-Etuk/sundial
 ```
+
+```bash
+cd sundial
+```
+
+```bash
+npm install
+```
+
+**2. Start the demo**
 
 ```bash
 npm run dev
 ```
 
-Open http://localhost:3000. It uses the testnet contract, so you can make approvals with test money. If the first page is slow, `npm run build` then `npm start` is much faster.
+Open http://localhost:3000. The first page takes a few seconds to compile. The demo uses the testnet contract above, so you can make approvals with test money.
+
+**3. Check our claims** (optional)
+
+```bash
+npm run verify
+```
+
+### Environment variables
+
+All optional. The defaults run the full demo. To change one, put it in `apps/web/.env.local`. [`.env.example`](.env.example) has the full list.
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `NEXT_PUBLIC_NETWORK` | `testnet` | `testnet` or `mainnet`. We have no mainnet contract yet |
+| `NEXT_PUBLIC_CONTRACT_ID` | the contract above | Use your own deployment |
+| `NEXT_PUBLIC_RPC_URL`, `NEXT_PUBLIC_HORIZON_URL` | Stellar's public servers | Use other servers |
+| `SPONSOR_SECRET` | empty | Secret key of an account that pays people's network fees. When empty, they pay their own. Never commit it |
+
+### Tests and contract
+
+```bash
+npm test -w apps/web
+```
 
 For the contract you also need [Rust](https://rustup.rs) and Stellar CLI 30.0.1 (`cargo install stellar-cli --version 30.0.1 --locked`):
 
@@ -76,14 +112,26 @@ cargo test
 stellar contract build
 ```
 
-## Proof of deployment
+## Verify it on-chain
+
+Everything is on Stellar **testnet**. We made all of these transactions ourselves.
 
 | | |
 | --- | --- |
+| Contract ID | [`CCY77G2M57PQ2TZIR4P5ICUGVKSTNQKFZGC353LZCWYGNILPGU5MADXI`](https://stellar.expert/explorer/testnet/contract/CCY77G2M57PQ2TZIR4P5ICUGVKSTNQKFZGC353LZCWYGNILPGU5MADXI) |
 | Wasm hash | `8d16876cc393a7215bed3d67d1da64bd5f693aed97000fd0604f43442cffccb6` |
 | Mainnet | Not deployed. The deploy would cost about 17 XLM |
-| Example approval | [Number 7](https://stellar.expert/explorer/testnet/tx/cc44a9a10f97a75c4ae8de6c80f431265377b4b62e1b7620ed1ec3bb38a2da79): 20 XLM until 28 February 2027, with [one draw of 5 XLM](https://stellar.expert/explorer/testnet/tx/21d475169042b66b8e7333a37358bd9292ce4ae544282fbf5b913f879fd68142). Made by us |
-| Testnet deploy | [`dc654934…`](https://stellar.expert/explorer/testnet/tx/dc654934b737f4fccd633e68c1f6b17d02b380ac7b30fd8692a859fd166795d1), ledger 6,422,839 |
+
+| What happened | Transaction |
+| --- | --- |
+| Contract deployed | [`dc654934b737f4fccd633e68c1f6b17d02b380ac7b30fd8692a859fd166795d1`](https://stellar.expert/explorer/testnet/tx/dc654934b737f4fccd633e68c1f6b17d02b380ac7b30fd8692a859fd166795d1) |
+| Approval of 5 XLM, signed in a real browser wallet | [`fd7f3db6270aaf764ca9dd3f29751bd491513a139feeaff3f3f99b70f289b79f`](https://stellar.expert/explorer/testnet/tx/fd7f3db6270aaf764ca9dd3f29751bd491513a139feeaff3f3f99b70f289b79f) |
+| Draw of 2 XLM from it | [`5f5a37f88c9579c5fe4d7af4cfda1aee2648047557c4bb5170df2c1a524a5770`](https://stellar.expert/explorer/testnet/tx/5f5a37f88c9579c5fe4d7af4cfda1aee2648047557c4bb5170df2c1a524a5770) |
+| The payer ends it early, in the same wallet | [`72c1d62d2c3956385c833fec3c0d06354a6f770029e284b8ea1ab62c60d411a9`](https://stellar.expert/explorer/testnet/tx/72c1d62d2c3956385c833fec3c0d06354a6f770029e284b8ea1ab62c60d411a9) |
+| Approval of 20 XLM, open until 28 February 2027 | [`cc44a9a10f97a75c4ae8de6c80f431265377b4b62e1b7620ed1ec3bb38a2da79`](https://stellar.expert/explorer/testnet/tx/cc44a9a10f97a75c4ae8de6c80f431265377b4b62e1b7620ed1ec3bb38a2da79) |
+| Draw of 5 XLM from it | [`21d475169042b66b8e7333a37358bd9292ce4ae544282fbf5b913f879fd68142`](https://stellar.expert/explorer/testnet/tx/21d475169042b66b8e7333a37358bd9292ce4ae544282fbf5b913f879fd68142) |
+
+All recorded transactions are in [`evidence/transactions.json`](evidence/transactions.json). `npm run verify` checks every one.
 
 ## `npm run verify`
 

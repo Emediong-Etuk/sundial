@@ -5,6 +5,12 @@
 - `scripts/` holds verify, deploy, the speed experiment and the testnet run.
 - `evidence/` is written by scripts as things happen. Never edit a hash, count or result by hand.
 
+## How to run
+
+`npm install`, then `npm run dev`, then open http://localhost:3000. Needs Node 22.12 or later, and no keys or `.env`. It uses the testnet contract in `evidence/deployment.json`. `npm run verify` checks every public claim. The README has the environment variables.
+
+## Rules
+
 Rules that keep it honest and safe:
 
 1. Expiry is decided by `ledger().timestamp()`. Never by a ledger number.
