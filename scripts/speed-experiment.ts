@@ -8,7 +8,8 @@
 import { writeFileSync } from "node:fs";
 import { Contract, Keypair, nativeToScVal, Networks, rpc, scValToNative } from "@stellar/stellar-sdk";
 import { prepareGrant, preparePull, server } from "../apps/web/lib/contract";
-import { type Net, tokenId } from "../apps/web/lib/net";
+import { type Net } from "../apps/web/lib/net";
+import { tokenId } from "../apps/web/lib/tokens";
 import { asProblem } from "../apps/web/lib/problem";
 import { signAndSend } from "../apps/web/lib/submit";
 import { build, createOp, root, send, signerFor, uploadOp } from "./chain";

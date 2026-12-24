@@ -11,7 +11,8 @@ import {
   type xdr,
 } from "@stellar/stellar-sdk";
 import { server } from "../apps/web/lib/contract";
-import { CAPS, type Net, tokenId } from "../apps/web/lib/net";
+import { CAPS, type Net } from "../apps/web/lib/net";
+import { tokenId } from "../apps/web/lib/tokens";
 import type { Signer } from "../apps/web/lib/submit";
 
 export const root = new URL("../", import.meta.url);
