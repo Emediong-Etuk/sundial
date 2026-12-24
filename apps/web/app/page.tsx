@@ -28,7 +28,7 @@ export default function Home() {
         <div className="max-w-prose space-y-4">
           <p>You choose who can take money, how much, and until when. It stays in your wallet until they take it.</p>
           <p>Each time they do, Sundial compares the network&apos;s own time with your end date. From that second on, every draw is refused, however fast ledgers close.</p>
-          <p>Nobody can change the rules or move your money, including us.</p>
+          <p>Nobody can change the rules, including us. Only the person you chose can take money.</p>
         </div>
       </section>
     </main>

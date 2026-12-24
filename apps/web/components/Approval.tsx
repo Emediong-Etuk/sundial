@@ -1,17 +1,22 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { formatAmount, parseAmount } from "@/lib/amount";
-import { holdings } from "@/lib/checks";
-import { getAllowance, getGrant, getPoolTotal, type Grant, prepareClear, preparePull, prepareStop, prepareSweep, prepareTrustline } from "@/lib/contract";
-import { callsBy, type Draw, drawsOn } from "@/lib/history";
+import type { Grant } from "@/lib/contract";
+import type { Draw } from "@/lib/history";
 import { averageClose, horizonSource, type Ledger, ledgerAt, type Replay, settle } from "@/lib/ledgers";
 import { accountUrl, isLaunched, net, txUrl } from "@/lib/net";
 import { asProblem, Problem } from "@/lib/problem";
-import { httpSponsor, runWithRetry, type Sponsor } from "@/lib/submit";
+import type { runWithRetry } from "@/lib/submit";
 import { DAY, formatMoment, formatShort, formatSpan, formatTime, localZone, nowSeconds } from "@/lib/when";
 import { Dial } from "./Dial";
 import { ProblemNote, short } from "./ui";
 import { useWallet } from "./Wallet";
+
+/** The Stellar SDK is large. Reading an approval doesn't need it here, only acting on one does. */
+const sdk = () => import("@/lib/approval");
+type Sdk = Awaited<ReturnType<typeof sdk>>;
+
+export interface Reading { grant: Grant; draws: Draw[] }
 
 /** What a plain day-count approval made at the same moment would have done. */
 interface Compare {
@@ -20,27 +25,27 @@ interface Compare {
   speed: number;
 }
 
-export function Approval({ id }: { id: string }) {
+export function Approval({ id, reading, at }: { id: string; reading: Reading | null; at: number }) {
   const wallet = useWallet();
-  const [g, setG] = useState<Grant | null>(null);
-  const [draws, setDraws] = useState<Draw[] | null>(null);
+  const [g, setG] = useState<Grant | null>(reading?.grant ?? null);
+  const [draws, setDraws] = useState<Draw[] | null>(reading?.draws ?? null);
   const [stoppedAt, setStoppedAt] = useState<number | null>(null);
-  const [compare, setCompare] = useState<Compare | null>(null);
+  const [compare, setCompare] = useState<Compare | null | "failed">(null);
   const [failed, setFailed] = useState<Problem | null>(null);
   const [zone, setZone] = useState("UTC");
-  const [now, setNow] = useState(0);
+  const [now, setNow] = useState(at);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (known?: Reading | null) => {
     try {
       if (!isLaunched()) throw new Problem("Sundial isn't live on mainnet yet.", "Come back once it is.", "off");
-      const grant = await getGrant(net, BigInt(id));
+      const grant = known?.grant ?? (await (await sdk()).getGrant(net, BigInt(id)));
       setG(grant);
       setFailed(null);
-      const list = await drawsOn(net, grant).catch(() => null);
+      const list = known?.draws ?? (await (await sdk()).drawsOn(net, grant).catch(() => null));
       setDraws(list);
       const taken = list?.reduce((s, d) => s + d.amount, 0n);
       if (grant.remaining === 0n && taken !== undefined && taken < grant.amount) {
-        const calls = await callsBy(net, grant.from, grant.createdAt).catch(() => []);
+        const calls = await (await sdk()).callsBy(net, grant.from, grant.createdAt).catch(() => []);
         setStoppedAt(calls.find((c) => c.fn === "stop" && c.args[0] === grant.id)?.at ?? null);
       }
     } catch (e) {
@@ -54,7 +59,7 @@ export function Approval({ id }: { id: string }) {
     const t = setInterval(() => setNow(nowSeconds()), 1000);
     return () => clearInterval(t);
   }, []);
-  useEffect(() => void load(), [load]);
+  useEffect(() => void load(reading), [load, reading]);
 
   const ended = g !== null && now >= g.endsAt;
   useEffect(() => {
@@ -67,7 +72,7 @@ export function Approval({ id }: { id: string }) {
       const last = await ledgerAt(src, g.endsAt, { oldest, latest });
       const plain = await settle(src, start, (g.endsAt - g.createdAt) / DAY, latest);
       if (!gone && last.sequence > start.sequence) setCompare({ plain, speed: averageClose(start, last) });
-    })().catch(() => {});
+    })().catch(() => !gone && setCompare("failed"));
     return () => {
       gone = true;
     };
@@ -80,7 +85,7 @@ export function Approval({ id }: { id: string }) {
       </ProblemNote>
     );
   }
-  if (!g || !now) return <p role="status" className="py-24 text-center text-soft">Reading this approval from Stellar…</p>;
+  if (!g) return <p role="status" className="py-24 text-center text-soft">Reading this approval from Stellar…</p>;
 
   const code = g.code ?? "tokens";
   const life = g.endsAt - g.createdAt;
@@ -136,7 +141,7 @@ export function Approval({ id }: { id: string }) {
             </ul>
           )}
         </div>
-        {compare && <Comparison c={compare} ended={ended} zone={zone} />}
+        <Comparison c={compare} ended={ended} zone={zone} />
         <p className="border-t border-line pt-5 text-sm text-soft">
           This is an approval, not a reservation. If the payer&apos;s wallet is empty, nothing can be drawn. Unaudited. Limits are low on purpose.
         </p>
@@ -153,10 +158,18 @@ function Who({ a, you }: { a: string; you: boolean }) {
   );
 }
 
-function Comparison({ c, ended, zone }: { c: Compare; ended: boolean; zone: string }) {
+function Comparison({ c, ended, zone }: { c: Compare | null | "failed"; ended: boolean; zone: string }) {
+  if (!c || c === "failed") {
+    return (
+      <div className="min-h-28">
+        <h2 className="text-xl!">A normal approval</h2>
+        <p className="mt-2 text-soft">{c ? "We can't read Stellar's ledger times right now." : "Working out when one would have ended…"}</p>
+      </div>
+    );
+  }
   const drift = c.plain.endedAt - c.plain.promisedAt;
   return (
-    <div>
+    <div className="min-h-28">
       <h2 className="text-xl!">A normal approval</h2>
       <p className="mt-2">
         {c.plain.settled ? "It would have ended on " : "It would be on course to end on "}
@@ -178,26 +191,33 @@ function Actions({ g, ended, isPayer, isSpender, reload }: { g: Grant; ended: bo
   const [needsUsdc, setNeedsUsdc] = useState(false);
   const [clearable, setClearable] = useState(false);
 
+  // Fetch it as soon as there's a wallet, so signing doesn't wait on a download.
+  useEffect(() => {
+    if (wallet.address) void sdk().catch(() => {});
+  }, [wallet.address]);
+
   const refresh = useCallback(async () => {
     if (isSpender && g.code === "USDC") {
-      const h = await holdings(net, g.spender, "USDC").catch(() => undefined);
+      const h = await (await sdk()).holdings(net, g.spender, "USDC").catch(() => undefined);
       setNeedsUsdc(h !== undefined && !h?.canHold);
     }
     if (isPayer && g.code) {
+      const m = await sdk();
       // Clearing would break any other approval still drawing on the same permission.
-      const [open, allowed] = await Promise.all([getPoolTotal(net, g.from, g.code), getAllowance(net, g.from, g.code)]).catch(() => [1n, 0n]);
+      const [open, allowed] = await Promise.all([m.getPoolTotal(net, g.from, g.code), m.getAllowance(net, g.from, g.code)]).catch(() => [1n, 0n]);
       setClearable(open === 0n && allowed > 0n);
     }
   }, [g, isPayer, isSpender]);
-  useEffect(() => void refresh(), [refresh]);
+  useEffect(() => void refresh().catch(() => {}), [refresh]);
 
-  async function go(name: string, prepare: Parameters<typeof runWithRetry>[1], text: string, sponsor?: Sponsor) {
+  async function go(name: string, prepare: (m: Sdk) => ReturnType<Parameters<typeof runWithRetry>[1]>, text: string, sponsored = false) {
     setBusy(name);
     setProblem(null);
     setSaid(null);
     setAgain(false);
     try {
-      const sent = await runWithRetry(net, prepare, wallet.sign, sponsor, () => setAgain(true));
+      const m = await sdk();
+      const sent = await m.runWithRetry(net, () => prepare(m), wallet.sign, sponsored ? m.httpSponsor : undefined, () => setAgain(true));
       setSaid({ text, hash: sent.hash });
       setAmount("");
       await Promise.all([reload(), refresh()]);
@@ -224,7 +244,7 @@ function Actions({ g, ended, isPayer, isSpender, reload }: { g: Grant; ended: bo
       {isSpender && open && needsUsdc && (
         <div>
           <p>Your wallet can&apos;t hold USDC yet. Turning it on sets aside 0.5 XLM and costs a tiny fee.</p>
-          <button type="button" className="btn mt-3" disabled={!!busy} onClick={() => void go("usdc", () => prepareTrustline(net, g.spender), "USDC is on. You can take money now.")}>
+          <button type="button" className="btn mt-3" disabled={!!busy} onClick={() => void go("usdc", (m) => m.prepareTrustline(net, g.spender), "USDC is on. You can take money now.")}>
             {busy ? "Sign in your wallet…" : "Turn on USDC"}
           </button>
         </div>
@@ -235,7 +255,7 @@ function Actions({ g, ended, isPayer, isSpender, reload }: { g: Grant; ended: bo
             e.preventDefault();
             if (!want) return setProblem(new Problem("Enter an amount above zero.", "Use numbers only, such as 5 or 2.50.", "amount"));
             if (want > g.remaining) return setProblem(new Problem("That is more than what is left.", `Take ${formatAmount(g.remaining)} ${g.code} or less.`, "remaining"));
-            void go("take", () => preparePull(net, g.spender, g.id, want), `You took ${formatAmount(want)} ${g.code}.`, httpSponsor);
+            void go("take", (m) => m.preparePull(net, g.spender, g.id, want), `You took ${formatAmount(want)} ${g.code}.`, true);
           }}
         >
           <label htmlFor="take" className="font-semibold">Amount to take, in {g.code}</label>
@@ -246,13 +266,13 @@ function Actions({ g, ended, isPayer, isSpender, reload }: { g: Grant; ended: bo
         </form>
       )}
       {isPayer && open && (
-        <button type="button" className="btn btn-line" disabled={!!busy} onClick={() => void go("stop", () => prepareStop(net, g.from, g.id), "Ended. Nothing more can be taken.", httpSponsor)}>
+        <button type="button" className="btn btn-line" disabled={!!busy} onClick={() => void go("stop", (m) => m.prepareStop(net, g.from, g.id), "Ended. Nothing more can be taken.", true)}>
           {busy === "stop" ? "Sign in your wallet…" : "End now"}
         </button>
       )}
       {wallet.address && ended && g.remaining > 0n && (
         <div>
-          <button type="button" className="btn btn-line" disabled={!!busy} onClick={() => void go("sweep", () => prepareSweep(net, wallet.address!, g.id), "Tidied up.", httpSponsor)}>
+          <button type="button" className="btn btn-line" disabled={!!busy} onClick={() => void go("sweep", (m) => m.prepareSweep(net, wallet.address!, g.id), "Tidied up.", true)}>
             {busy === "sweep" ? "Sign in your wallet…" : "Tidy up"}
           </button>
           <p className="mt-2 text-sm text-soft">Optional. This marks what was never taken as closed. Nobody can draw it either way.</p>
@@ -260,7 +280,7 @@ function Actions({ g, ended, isPayer, isSpender, reload }: { g: Grant; ended: bo
       )}
       {isPayer && clearable && (
         <div className="mt-4">
-          <button type="button" className="btn btn-line" disabled={!!busy} onClick={() => void go("clear", () => prepareClear(net, g.from, g.code!), "Token permission cleared.")}>
+          <button type="button" className="btn btn-line" disabled={!!busy} onClick={() => void go("clear", (m) => m.prepareClear(net, g.from, g.code!), "Token permission cleared.")}>
             {busy === "clear" ? "Sign in your wallet…" : "Also clear the token permission"}
           </button>
           <p className="mt-2 text-sm text-soft">Optional. What&apos;s left of it is harmless, because Sundial has nothing open to draw from. You pay this small fee.</p>
