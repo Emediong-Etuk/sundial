@@ -154,6 +154,22 @@ It should end with `All checks passed.` It also prints a note that Sundial isn't
 | Bupkis | Subscriptions on pooled approvals | Same pooling technique, different product |
 | Guardrail, OrbitGuard | Spending budgets for software agents | Those manage budgets. Sundial is an ordinary approval that keeps its date |
 
+## How it was built
+
+The commit history shows the order. The contract came first, and the website was built on top of it.
+
+**1. The contract.** The main decision was which clock to trust. The token's own approval still needs a ledger number, so [`lib.rs`](contracts/sundial/src/lib.rs) asks for one with room to spare: enough to last even if ledgers average 2.5 seconds. The real end date is stored separately and checked against the ledger's timestamp on every draw.
+
+**2. One allowance, many approvals.** A Stellar token keeps a single allowance per payer and spender, and a new one overwrites the old. To Sundial's contract, every approval from one payer looks like the same allowance. So it tracks a running total per payer and token, and asks the token for that total each time.
+
+**3. Testing against a second version.** Before any website work, we wrote a simple model of the rules in plain Rust. The tests run 10,000 random sequences of approvals, draws, early stops and clock changes, and the contract has to agree with the model at every step.
+
+**4. Shared client code.** The helpers in [`apps/web/lib/`](apps/web/lib) handle money, dates, ledger history and contract calls. The website, the fee sponsor and the scripts all use them, so the testnet run exercises the same code people use on the site.
+
+**5. The website.** The home page came first, with its replay dial and what-if slider, then the wallet and approval pages. The Stellar SDK is a large download, so the home page doesn't wait for it.
+
+**6. Real networks.** Running on testnet showed problems that local tests had missed, such as bare error codes with no explanation. Each one, and its fix, is in [`TEST_REPORT.md`](TEST_REPORT.md). The scripts save every transaction to [`evidence/`](evidence), which the Proof page and `npm run verify` read.
+
 ## Honest limitations
 
 - Testnet only. No real money has moved through Sundial, so nothing here shows how it behaves with real funds.
